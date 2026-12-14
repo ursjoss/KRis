@@ -11,6 +11,7 @@ public final class ch/difty/kris/KRis {
 	public final fun process (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun processList (Ljava/util/List;)Ljava/util/List;
 	public static final fun processObservables (Lio/reactivex/Observable;)Lio/reactivex/Observable;
+	public final fun processWithProblems (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun risTagNames ()Ljava/util/List;
 }
 
@@ -32,6 +33,36 @@ public final class ch/difty/kris/KRisExtensionsKt {
 	public static final fun toRisRecords (Lkotlin/sequences/Sequence;Lkotlinx/coroutines/CoroutineScope;)Lkotlin/sequences/Sequence;
 	public static final fun toRisRecords (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
 	public static synthetic fun toRisRecords$default (Lkotlin/sequences/Sequence;Lkotlinx/coroutines/CoroutineScope;ILjava/lang/Object;)Lkotlin/sequences/Sequence;
+}
+
+public final class ch/difty/kris/RisImportProblem {
+	public fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lch/difty/kris/RisImportProblem;
+	public static synthetic fun copy$default (Lch/difty/kris/RisImportProblem;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lch/difty/kris/RisImportProblem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLineNumber ()I
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getRawValue ()Ljava/lang/String;
+	public final fun getTag ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ch/difty/kris/RisImportResult {
+	public fun <init> (Lch/difty/kris/domain/RisRecord;Ljava/util/List;)V
+	public final fun component1 ()Lch/difty/kris/domain/RisRecord;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Lch/difty/kris/domain/RisRecord;Ljava/util/List;)Lch/difty/kris/RisImportResult;
+	public static synthetic fun copy$default (Lch/difty/kris/RisImportResult;Lch/difty/kris/domain/RisRecord;Ljava/util/List;ILjava/lang/Object;)Lch/difty/kris/RisImportResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProblems ()Ljava/util/List;
+	public final fun getRecord ()Lch/difty/kris/domain/RisRecord;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class ch/difty/kris/domain/RisRecord {

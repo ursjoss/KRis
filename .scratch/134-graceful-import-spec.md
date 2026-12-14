@@ -128,7 +128,8 @@ nicht verwendet. Der Wrapper ist ein Container mit zwei Gettern und erlaubt in J
   - [x] C4 io `KRisIO.processWithProblems(reader/file/path/inputStream)` (Integrationstest)
   - [x] C5 io `KRisIO.processToStreamWithProblems(…)` ×4
   - [x] C6 io Extensions `Reader/File/String/InputStream.processWithProblems()` / `.processToStreamWithProblems()`
-- [ ] Schritt 4: Dokumentation
+- [x] Schritt 4: Dokumentation (Guide Kotlin + Java, CHANGELOG). README unverändert, weil sie keine Usage enthält, sondern auf den Guide verweist.
+- [ ] Vor dem Merge: `.scratch/` löschen, push, PR
 
 ### Hinweise für Folgesessions
 - Gradle in der Sandbox: `bash -l -c './gradlew :kris-core:check'`.

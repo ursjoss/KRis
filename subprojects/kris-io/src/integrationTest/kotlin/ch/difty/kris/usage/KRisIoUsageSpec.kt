@@ -77,6 +77,24 @@ object KRisIoUsageSpec : DescribeSpec({
         it("can read from InputStream") {
             rawValuesOf(KRisIO.processWithProblems(file.inputStream())) shouldBe listOf(listOf("FOO"))
         }
+
+        it("can read from Reader to stream") {
+            rawValuesOf(KRisIO.processToStreamWithProblems(file.bufferedReader()).toList()) shouldBe
+                listOf(listOf("FOO"))
+        }
+
+        it("can read from File to stream") {
+            rawValuesOf(KRisIO.processToStreamWithProblems(file).toList()) shouldBe listOf(listOf("FOO"))
+        }
+
+        it("can read from Path to stream") {
+            rawValuesOf(KRisIO.processToStreamWithProblems(file.path).toList()) shouldBe listOf(listOf("FOO"))
+        }
+
+        it("can read from InputStream to stream") {
+            rawValuesOf(KRisIO.processToStreamWithProblems(file.inputStream()).toList()) shouldBe
+                listOf(listOf("FOO"))
+        }
     }
 
     describe("exporting into file") {

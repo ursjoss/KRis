@@ -121,7 +121,13 @@ nicht verwendet. Der Wrapper ist ein Container mit zwei Gettern und erlaubt in J
 - [x] Schritt 3c: unbekanntes Tag als Problem. Kein RED möglich, weil 3a/3b es bereits abdecken. Pin-Tests per Mutation geprüft.
 - [x] Schritt 3d: `processListWithProblems` (`@JvmStatic`), Observable-Variante (Java-Beispiel in kris-guide → Schritt 4)
 - [x] Schritt 3e: `maxLength`-Truncation als Problem (nur im neuen API)
-- [ ] Schritt 3f (optional): Extensions in kris-core / kris-io
+- [ ] Schritt 3f: Extensions in kris-core / kris-io. Zyklen:
+  - [ ] C1 core `Flow<String>.toRisImportResults()`
+  - [ ] C2 core `List<String>.toRisImportResults()`
+  - [ ] C3 core `Sequence<String>.toRisImportResults(scope)`
+  - [ ] C4 io `KRisIO.processWithProblems(reader/file/path/inputStream)` (Integrationstest)
+  - [ ] C5 io `KRisIO.processToStreamWithProblems(…)` ×4
+  - [ ] C6 io Extensions `Reader/File/String/InputStream.processWithProblems()` / `.processToStreamWithProblems()`
 - [ ] Schritt 4: Dokumentation
 
 ### Hinweise für Folgesessions

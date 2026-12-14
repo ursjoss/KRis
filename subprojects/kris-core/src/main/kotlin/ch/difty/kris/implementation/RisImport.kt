@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.withIndex
 
 private val TAG_LENGTH = RisTag.ER.name.length
 private val START_INDEX_VALUE = TAG_LENGTH + TAG_SEPARATOR.length
@@ -24,14 +25,15 @@ internal object RisImport {
         var previousTag: RisTag? = null
 
         lineFlow.filterNotNull()
-            .filterNot { line -> line.isEmpty() }
-            .collect { l ->
+            .withIndex()
+            .filterNot { (_, line) -> line.isEmpty() }
+            .collect { (index, l) ->
                 val line = l.removeSuffix("\r\n").removeSuffix("\n").removeSuffix("\r")
                 if (line.isEndOfRecord()) {
                     emit(record)
                     record = RisRecord()
                 } else {
-                    previousTag = record.fillFrom(line, previousTag)
+                    previousTag = record.fillFrom(line, index + 1, previousTag)
                 }
             }
     }
@@ -42,14 +44,14 @@ internal object RisImport {
      * Fills the tag and the respective value into the [RisRecord] (receiver).
      * Returns the tag as context for parsing the next line.
      */
-    private fun RisRecord.fillFrom(line: String, previousTag: RisTag?): RisTag? {
+    private fun RisRecord.fillFrom(line: String, lineNumber: Int, previousTag: RisTag?): RisTag? {
         if (line.length < START_INDEX_VALUE + 1)
             return previousTag
 
         val tagName = line.substring(0, TAG_LENGTH)
         val tag = RisTag.fromName(tagName)
             ?: if (previousTag == RisTag.AB) RisTag.AB
-            else throw KRisException("Unable to parse tag '$tagName'")
+            else throw KRisException("Unable to parse tag '$tagName' in line $lineNumber: '$line'")
         tag.setInto(this, tag.typeSafeValueFrom(line))
         return tag
     }

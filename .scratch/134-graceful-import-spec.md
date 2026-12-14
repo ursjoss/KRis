@@ -115,6 +115,14 @@ nicht verwendet. Der Wrapper ist ein Container mit zwei Gettern und erlaubt in J
 ## 8. Fortschritt / Handover
 - [x] Spec
 - [x] Schritt 1: Zeilennummer in der Fehlermeldung bei unbekanntem Tag
-- [ ] Schritt 2: Ungültiger `TY` → `KRisException`
+- [x] Schritt 2: Ungültiger `TY` → `KRisException`
 - [ ] Schritt 3a–3e
 - [ ] Schritt 4: Dokumentation
+
+### Hinweise für Folgesessions
+- Gradle in der Sandbox: `bash -l -c './gradlew :kris-core:check'`.
+- Falls `Could not read entry … from cache executionHistory.bin` (gradle-plugins) auftritt:
+  `./gradlew --stop` und `gradle-plugins/.gradle/9.9.3/executionHistory` löschen (git-ignoriert, wird neu erzeugt).
+- Fehlermeldungen (strikt), Format:
+  - unbekanntes Tag: `Unable to parse tag 'XX' in line 3: 'XX  - foo'`
+  - ungültiger Wert: `Unable to parse value of tag 'TY' in line 1: 'TY  - FOO'`

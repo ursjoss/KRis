@@ -63,7 +63,7 @@ public object KRis {
      */
     @JvmStatic
     public fun processObservablesWithProblems(risLineObservable: Observable<String>): Observable<RisImportResult> =
-        Observable.empty()
+        processWithProblems(risLineObservable.asFlow()).asObservable()
 
     /**
      * Converts a list of Strings (representing lines in a RIS file) into a list of [RisRecord]s in blocking manner.

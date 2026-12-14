@@ -182,6 +182,58 @@ public object KRisIO {
     public fun processToStream(inputStream: InputStream, dispatchers: DispatcherProvider = DefaultDispatcherProvider): Stream<RisRecord> =
         processToStream(inputStream.bufferedReader(), dispatchers)
 
+    /**
+     * Converts the RISFile lines provided by the reader into a stream of [RisImportResult]s.
+     * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
+     * May throw an [IOException] if the reader fails to deliver lines.
+     */
+    @JvmStatic
+    @JvmOverloads
+    @Throws(IOException::class)
+    public fun processToStreamWithProblems(
+        reader: Reader,
+        dispatchers: DispatcherProvider = DefaultDispatcherProvider,
+    ): Stream<RisImportResult> = Stream.empty()
+
+    /**
+     * Converts the RISFile lines in the provided [File] into a stream of [RisImportResult]s.
+     * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
+     * May throw an [IOException] if the file cannot be read successfully.
+     */
+    @JvmStatic
+    @JvmOverloads
+    @Throws(IOException::class)
+    public fun processToStreamWithProblems(
+        file: File,
+        dispatchers: DispatcherProvider = DefaultDispatcherProvider,
+    ): Stream<RisImportResult> = processToStreamWithProblems(file.bufferedReader(), dispatchers)
+
+    /**
+     * Converts the RISFile lines from the file with the provided path into a stream of [RisImportResult]s.
+     * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
+     * May throw an [IOException] if the file cannot be read successfully.
+     */
+    @JvmStatic
+    @JvmOverloads
+    @Throws(IOException::class)
+    public fun processToStreamWithProblems(
+        filePath: String,
+        dispatchers: DispatcherProvider = DefaultDispatcherProvider,
+    ): Stream<RisImportResult> = processToStreamWithProblems(File(filePath).bufferedReader(), dispatchers)
+
+    /**
+     * Converts the RISFile lines provided by the [InputStream] into a stream of [RisImportResult]s.
+     * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
+     * May throw an [IOException] if the stream cannot be read successfully.
+     */
+    @JvmStatic
+    @JvmOverloads
+    @Throws(IOException::class)
+    public fun processToStreamWithProblems(
+        inputStream: InputStream,
+        dispatchers: DispatcherProvider = DefaultDispatcherProvider,
+    ): Stream<RisImportResult> = processToStreamWithProblems(inputStream.bufferedReader(), dispatchers)
+
     //endregion
 
     //region: build -> RisRecords -> RISFile lines

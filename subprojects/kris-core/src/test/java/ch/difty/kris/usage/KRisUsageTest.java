@@ -79,6 +79,20 @@ class KRisUsageTest {
         assertThat(result.getProblems()).extracting(RisImportProblem::getRawValue).containsExactly("FOO");
     }
 
+    @Test
+    void whenProcessingRisLinesWithProblemsAsObservable_willReturnObservableOfRisImportResults() {
+        final List<RisImportResult> results = new ArrayList<>();
+
+        final Observable<String> observable = Observable.fromIterable(risLinesWithProblem);
+
+        KRis
+            .processObservablesWithProblems(observable)
+            .blockingSubscribe(results::add);
+
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).getProblems()).extracting(RisImportProblem::getRawValue).containsExactly("FOO");
+    }
+
     private final RisRecord risRecord = new RisRecord.Builder()
         .type(RisType.JOUR)
         .authors(Collections.singletonList("Shannon, Claude E."))

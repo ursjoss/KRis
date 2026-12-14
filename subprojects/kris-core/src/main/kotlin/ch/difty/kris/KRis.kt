@@ -57,6 +57,15 @@ public object KRis {
         process(risLineObservable.asFlow()).asObservable()
 
     /**
+     * Converts an observable of Strings (representing lines in a RIS file) into an observable of [RisImportResult]s
+     * in non-blocking manner. Does not throw on unknown tags or unparsable values
+     * but reports them as [RisImportProblem]s.
+     */
+    @JvmStatic
+    public fun processObservablesWithProblems(risLineObservable: Observable<String>): Observable<RisImportResult> =
+        Observable.empty()
+
+    /**
      * Converts a list of Strings (representing lines in a RIS file) into a list of [RisRecord]s in blocking manner.
      * May throw a [KRisException] if the line flow cannot be parsed successfully.
      */

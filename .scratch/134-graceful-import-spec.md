@@ -119,8 +119,8 @@ nicht verwendet. Der Wrapper ist ein Container mit zwei Gettern und erlaubt in J
 - [x] Schritt 3a: Strategie im Parser-Kern (`RisImport.parse(lineFlow, onProblem)`)
 - [x] Schritt 3b: `KRis.processWithProblems`, `RisImportResult`, `RisImportProblem` (public, apiDump)
 - [x] Schritt 3c: unbekanntes Tag als Problem. Kein RED möglich, weil 3a/3b es bereits abdecken. Pin-Tests per Mutation geprüft.
-- [ ] Schritt 3d: `processListWithProblems` (`@JvmStatic`), Observable-Variante, Java-Beispiel in kris-guide
-- [ ] Schritt 3e: `maxLength`-Truncation als Problem (nur im neuen API)
+- [x] Schritt 3d: `processListWithProblems` (`@JvmStatic`), Observable-Variante (Java-Beispiel in kris-guide → Schritt 4)
+- [x] Schritt 3e: `maxLength`-Truncation als Problem (nur im neuen API)
 - [ ] Schritt 3f (optional): Extensions in kris-core / kris-io
 - [ ] Schritt 4: Dokumentation
 
@@ -134,3 +134,7 @@ nicht verwendet. Der Wrapper ist ein Container mit zwei Gettern und erlaubt in J
 - Öffentliche API-Änderungen: `./gradlew :kris-core:apiDump` ausführen und `api/*.api` mitcommitten (`check` enthält `apiCheck`).
 - Design: `parse` sammelt Probleme pro Record. Die strikte Strategie wirft beim ersten Problem
   (`process` = `parse { throw }.map { it.record }`), die tolerante ist `{}`.
+- Fehler vs. Warnungen: Fehler (unbekanntes Tag, ungültiger Wert) gehen an die Strategie (`handleError`) und werfen
+  im strikten Modus. Warnungen (Kürzung auf `maxLength`) werden nur gesammelt. Das strikte API schneidet still ab
+  (Pin-Test).
+- Korrektur: `maxLength` gilt für `J1`/`JA`/`JF`/`JO`, nicht für die `T*`-Tags.

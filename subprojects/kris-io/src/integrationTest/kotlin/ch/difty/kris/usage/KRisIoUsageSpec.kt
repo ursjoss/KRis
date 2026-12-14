@@ -1,6 +1,7 @@
 package ch.difty.kris.usage
 
 import ch.difty.kris.KRisIO
+import ch.difty.kris.RisImportResult
 import ch.difty.kris.accept
 import ch.difty.kris.domain.RisRecord
 import ch.difty.kris.domain.RisType
@@ -48,6 +49,33 @@ object KRisIoUsageSpec : DescribeSpec({
 
         it("can read from path") {
             file.path.process() shouldHaveSize 1
+        }
+    }
+
+    describe("importing from file with problems") {
+        val file = withContext(Dispatchers.IO) {
+            File.createTempFile("kris3", null, null)
+        }.apply {
+            writeText("TY  - FOO\nTI  - title\nER  - \n")
+            deleteOnExit()
+        }
+        val rawValuesOf: (List<RisImportResult>) -> List<List<String>> =
+            { results -> results.map { r -> r.problems.map { p -> p.rawValue } } }
+
+        it("can read from Reader") {
+            rawValuesOf(KRisIO.processWithProblems(file.bufferedReader())) shouldBe listOf(listOf("FOO"))
+        }
+
+        it("can read from File") {
+            rawValuesOf(KRisIO.processWithProblems(file)) shouldBe listOf(listOf("FOO"))
+        }
+
+        it("can read from Path") {
+            rawValuesOf(KRisIO.processWithProblems(file.path)) shouldBe listOf(listOf("FOO"))
+        }
+
+        it("can read from InputStream") {
+            rawValuesOf(KRisIO.processWithProblems(file.inputStream())) shouldBe listOf(listOf("FOO"))
         }
     }
 

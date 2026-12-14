@@ -88,7 +88,11 @@ public object KRisIO {
     public fun processWithProblems(
         reader: Reader,
         dispatchers: DispatcherProvider = DefaultDispatcherProvider,
-    ): List<RisImportResult> = emptyList()
+    ): List<RisImportResult> =
+        runBlocking(dispatchers.io) {
+            val lineFlow = BufferedReader(reader).lineSequence().asFlow()
+            KRis.processWithProblems(lineFlow).toList()
+        }
 
     /**
      * Converts the RISFile lines in the provided [File] into a list of [RisImportResult]s.

@@ -154,6 +154,28 @@ object KRisProcessingSpec : DescribeSpec({
             }
         }
 
+        describe("with value exceeding max length") {
+            val tooLong = "x".repeat(256)
+            val lines = listOf(
+                "TY  - JOUR",
+                "JO  - $tooLong",
+                "ER  - "
+            )
+            val results = runBlocking { KRis.processWithProblems(lines.asFlow()).toList() }
+
+            it("should set the truncated value") {
+                results.first().record.periodicalNameFullFormatJO shouldBe "x".repeat(255)
+            }
+            it("should report the problem with the full raw value") {
+                results.first().problems shouldBe listOf(
+                    RisImportProblem(
+                        2, "JO", tooLong,
+                        "Value of tag 'JO' truncated to 255 characters in line 2: 'JO  - $tooLong'"
+                    )
+                )
+            }
+        }
+
         describe("with problems in two records") {
             val lines = listOf(
                 "TY  - FOO",

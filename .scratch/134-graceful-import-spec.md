@@ -16,7 +16,7 @@ Mögliche Fehlerfälle heute:
 |---|-------------------------------------------------------|--------------------------------------------------------------------|-----------------------------------------------------------|
 | F1 | Unbekanntes Tag (z.B. `XX  - …`) ausserhalb von `AB`  | `KRisException("Unable to parse tag 'XX'")`                        | Keine Zeilennummer, kein Rohwert in der Meldung           |
 | F2 | `TY` mit unbekanntem Wert (z.B. `TY  - FOO`)          | `RisType.valueOf` wirft eine **`IllegalArgumentException`**        | Falscher Exception-Typ, widerspricht dem KDoc ("May throw KRisException"); keine Zeilennummer |
-| F3 | Wert länger als `maxLength` (`T1`/`TI`/`T2`/`T3`, 255 Zeichen) | wird stillschweigend abgeschnitten                         | Informationsverlust ohne Hinweis                          |
+| F3 | Wert länger als `maxLength` (`J1`/`JA`/`JF`/`JO`, 255 Zeichen) | wird stillschweigend abgeschnitten                         | Informationsverlust ohne Hinweis                          |
 
 Seit PR #133 ist das Feld zu `M1` ein `String?`. Damit ist `RisType` (Tag `TY`) die einzige echte Typkonvertierung,
 die noch fehlschlagen kann. Ein `Long::class`-Zweig existiert nicht mehr.

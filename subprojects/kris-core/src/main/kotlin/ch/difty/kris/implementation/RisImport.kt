@@ -34,8 +34,9 @@ internal object RisImport {
     internal fun processWithProblems(lineFlow: Flow<String>): Flow<RisImportResult> = parse(lineFlow) {}
 
     /**
-     * Parses the lines into [RisImportResult]s, delegating every problem encountered to [onProblem].
-     * If [onProblem] returns normally, the problem is collected and the offending line is skipped.
+     * Parses the lines into [RisImportResult]s, delegating every error encountered to [onProblem].
+     * If [onProblem] returns normally, the error is collected and the offending line is skipped.
+     * Warnings (e.g. truncated values) are collected without involving [onProblem].
      */
     private fun parse(lineFlow: Flow<String>, onProblem: (RisImportProblem) -> Unit): Flow<RisImportResult> = flow {
         var record = RisRecord()
@@ -52,10 +53,16 @@ internal object RisImport {
                     record = RisRecord()
                     problems = mutableListOf()
                 } else {
-                    previousTag = record.fillFrom(line, index + 1, previousTag) { problem ->
-                        onProblem(problem)
-                        problems += problem
-                    }
+                    previousTag = record.fillFrom(
+                        line,
+                        index + 1,
+                        previousTag,
+                        onError = { problem ->
+                            onProblem(problem)
+                            problems += problem
+                        },
+                        onWarning = { problem -> problems += problem },
+                    )
                 }
             }
     }
@@ -64,29 +71,34 @@ internal object RisImport {
 
     /**
      * Fills the tag and the respective value into the [RisRecord] (receiver).
-     * Problems (unknown tag, unparsable value) are delegated to [onProblem], skipping the line.
+     * Errors (unknown tag, unparsable value) are delegated to [onError], skipping the line.
+     * Warnings (value truncated) are delegated to [onWarning], keeping the truncated value.
      * Returns the tag as context for parsing the next line.
      */
     private fun RisRecord.fillFrom(
         line: String,
         lineNumber: Int,
         previousTag: RisTag?,
-        onProblem: (RisImportProblem) -> Unit,
+        onError: (RisImportProblem) -> Unit,
+        onWarning: (RisImportProblem) -> Unit,
     ): RisTag? {
         if (line.length < START_INDEX_VALUE + 1)
             return previousTag
 
         val tagName = line.substring(0, TAG_LENGTH)
         val rawValue = line.substring(START_INDEX_VALUE).trim()
-        fun report(reason: String) =
-            onProblem(RisImportProblem(lineNumber, tagName, rawValue, "$reason in line $lineNumber: '$line'"))
+        fun problem(reason: String) =
+            RisImportProblem(lineNumber, tagName, rawValue, "$reason in line $lineNumber: '$line'")
 
         val tag = RisTag.fromName(tagName) ?: RisTag.AB.takeIf { previousTag == RisTag.AB }
         if (tag == null)
-            report("Unable to parse tag '$tagName'")
+            onError(problem("Unable to parse tag '$tagName'"))
         else
             tag.typeSafeValueFrom(rawValue)?.let { tag.setInto(this, it) }
-                ?: report("Unable to parse value of tag '$tagName'")
+                ?: onError(problem("Unable to parse value of tag '$tagName'"))
+        tag?.maxLength?.takeIf { rawValue.length > it }?.let {
+            onWarning(problem("Value of tag '$tagName' truncated to $it characters"))
+        }
         return tag ?: previousTag
     }
 

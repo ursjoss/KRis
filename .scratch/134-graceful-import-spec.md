@@ -121,13 +121,13 @@ nicht verwendet. Der Wrapper ist ein Container mit zwei Gettern und erlaubt in J
 - [x] Schritt 3c: unbekanntes Tag als Problem. Kein RED möglich, weil 3a/3b es bereits abdecken. Pin-Tests per Mutation geprüft.
 - [x] Schritt 3d: `processListWithProblems` (`@JvmStatic`), Observable-Variante (Java-Beispiel in kris-guide → Schritt 4)
 - [x] Schritt 3e: `maxLength`-Truncation als Problem (nur im neuen API)
-- [ ] Schritt 3f: Extensions in kris-core / kris-io. Zyklen:
-  - [ ] C1 core `Flow<String>.toRisImportResults()`
-  - [ ] C2 core `List<String>.toRisImportResults()`
-  - [ ] C3 core `Sequence<String>.toRisImportResults(scope)`
-  - [ ] C4 io `KRisIO.processWithProblems(reader/file/path/inputStream)` (Integrationstest)
-  - [ ] C5 io `KRisIO.processToStreamWithProblems(…)` ×4
-  - [ ] C6 io Extensions `Reader/File/String/InputStream.processWithProblems()` / `.processToStreamWithProblems()`
+- [x] Schritt 3f: Extensions in kris-core / kris-io. Zyklen:
+  - [x] C1 core `Flow<String>.toRisImportResults()`
+  - [x] C2 core `List<String>.toRisImportResults()`
+  - [x] C3 core `Sequence<String>.toRisImportResults(scope)`
+  - [x] C4 io `KRisIO.processWithProblems(reader/file/path/inputStream)` (Integrationstest)
+  - [x] C5 io `KRisIO.processToStreamWithProblems(…)` ×4
+  - [x] C6 io Extensions `Reader/File/String/InputStream.processWithProblems()` / `.processToStreamWithProblems()`
 - [ ] Schritt 4: Dokumentation
 
 ### Hinweise für Folgesessions
@@ -144,3 +144,8 @@ nicht verwendet. Der Wrapper ist ein Container mit zwei Gettern und erlaubt in J
   im strikten Modus. Warnungen (Kürzung auf `maxLength`) werden nur gesammelt. Das strikte API schneidet still ab
   (Pin-Test).
 - Korrektur: `maxLength` gilt für `J1`/`JA`/`JF`/`JO`, nicht für die `T*`-Tags.
+- Die IO-Extensions mit Problemen liegen in `ImportWithProblemsExtensions.kt`, weil detekt `TooManyFunctions`
+  (Grenze 11 pro Datei) meldet.
+- Achtung beim Verketten in der Shell: Nur auf `BUILD SUCCESSFUL` prüfen, bevor committet wird. Einmal ist ein
+  GREEN-Commit bei rotem detekt durchgerutscht und wurde per `--amend` korrigiert.
+- Gesamtstand nach 3f: `./gradlew check` grün (core 465, io 5 + 69 Integrationstests, guide 1).

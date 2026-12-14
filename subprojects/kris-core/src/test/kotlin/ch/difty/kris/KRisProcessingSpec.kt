@@ -100,6 +100,26 @@ object KRisProcessingSpec : DescribeSpec({
         }
     }
 
+    describe("processing with problems") {
+        describe("with invalid reference type") {
+            val lines = listOf(
+                "TY  - FOO",
+                "TI  - title",
+                "ER  - "
+            )
+            val results = runBlocking { KRis.processWithProblems(lines.asFlow()).toList() }
+
+            it("should emit one result") { results shouldHaveSize 1 }
+            it("should leave the reference type unset") { results.first().record.type shouldBe null }
+            it("should still parse the other tags") { results.first().record.title shouldBe "title" }
+            it("should report the problem with the raw value") {
+                results.first().problems shouldBe listOf(
+                    RisImportProblem(1, "TY", "FOO", "Unable to parse value of tag 'TY' in line 1: 'TY  - FOO'")
+                )
+            }
+        }
+    }
+
     describe("with RIS file with other fields") {
         val type = "JOUR"
         val miscellaneous1 = "1999"

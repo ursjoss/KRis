@@ -87,6 +87,19 @@ object KRisProcessingSpec : DescribeSpec({
         }
     }
 
+    describe("with invalid reference type") {
+        val lines = listOf(
+            "TY  - FOO",
+            "ER  - "
+        )
+
+        it("should throw KRisException with line number, tag and raw line in message") {
+            shouldThrow<KRisException> {
+                KRis.process(lines.asFlow()).toList()
+            }.message shouldBe "Unable to parse value of tag 'TY' in line 1: 'TY  - FOO'"
+        }
+    }
+
     describe("with RIS file with other fields") {
         val type = "JOUR"
         val miscellaneous1 = "1999"

@@ -116,7 +116,7 @@ nicht verwendet. Der Wrapper ist ein Container mit zwei Gettern und erlaubt in J
 - [x] Spec
 - [x] Schritt 1: Zeilennummer in der Fehlermeldung bei unbekanntem Tag
 - [x] Schritt 2: Ungültiger `TY` → `KRisException`
-- [x] Schritt 3a: Strategie im Parser-Kern (`RisImport.parse(lineFlow, onProblem)`)
+- [x] Schritt 3a: Strategie im Parser-Kern (`RisImport.parse(lineFlow, handleError)`)
 - [x] Schritt 3b: `KRis.processWithProblems`, `RisImportResult`, `RisImportProblem` (public, apiDump)
 - [x] Schritt 3c: unbekanntes Tag als Problem. Kein RED möglich, weil 3a/3b es bereits abdecken. Pin-Tests per Mutation geprüft.
 - [x] Schritt 3d: `processListWithProblems` (`@JvmStatic`), Observable-Variante (Java-Beispiel in kris-guide → Schritt 4)

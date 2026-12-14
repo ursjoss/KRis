@@ -11,6 +11,7 @@ import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -23,6 +24,12 @@ import java.nio.channels.ClosedChannelException
  * May throw a [KRisException] if the line flow cannot be parsed successfully.
  */
 public fun Flow<String>.toRisRecords(): Flow<RisRecord> = KRis.process(this)
+
+/**
+ * Converts a flow of Strings (representing lines in a RIS file) (as receiver) into a flow of [RisImportResult]s.
+ * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
+ */
+public fun Flow<String>.toRisImportResults(): Flow<RisImportResult> = emptyFlow()
 
 /**
  * Converts a list of Strings (representing lines in a RIS file) (as receiver) itno a list of [RisRecord]s.

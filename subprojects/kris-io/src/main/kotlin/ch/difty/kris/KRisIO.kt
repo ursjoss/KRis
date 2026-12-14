@@ -193,7 +193,7 @@ public object KRisIO {
     public fun processToStreamWithProblems(
         reader: Reader,
         dispatchers: DispatcherProvider = DefaultDispatcherProvider,
-    ): Stream<RisImportResult> = Stream.empty()
+    ): Stream<RisImportResult> = processWithProblems(reader, dispatchers).stream()
 
     /**
      * Converts the RISFile lines in the provided [File] into a stream of [RisImportResult]s.

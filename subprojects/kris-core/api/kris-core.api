@@ -10,6 +10,7 @@ public final class ch/difty/kris/KRis {
 	public static synthetic fun exportObservable$default (Lio/reactivex/Observable;Ljava/util/List;ILjava/lang/Object;)Lio/reactivex/Observable;
 	public final fun process (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun processList (Ljava/util/List;)Ljava/util/List;
+	public static final fun processListWithProblems (Ljava/util/List;)Ljava/util/List;
 	public static final fun processObservables (Lio/reactivex/Observable;)Lio/reactivex/Observable;
 	public final fun processWithProblems (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun risTagNames ()Ljava/util/List;

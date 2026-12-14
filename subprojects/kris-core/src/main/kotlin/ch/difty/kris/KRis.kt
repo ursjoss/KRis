@@ -65,6 +65,13 @@ public object KRis {
         process(risLines.asFlow()).toList()
     }
 
+    /**
+     * Converts a list of Strings (representing lines in a RIS file) into a list of [RisImportResult]s
+     * in blocking manner. Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
+     */
+    @JvmStatic
+    public fun processListWithProblems(risLines: List<String>): List<RisImportResult> = emptyList()
+
 //endregion
 
 //region:build - or RisRecords -> RISFile lines

@@ -183,3 +183,30 @@ include::../../../../../subprojects/kris-guide/src/test/kotlin/ch/difty/kris/gui
 ----
 include::../../../../../subprojects/kris-guide/src/test/kotlin/ch/difty/kris/guide/GuideExamples.kt[tags=passRisLinesAsFlow]
 ----
+
+[[_kotlin_usage_import_problems]]
+=== Graceful import: reporting problems instead of throwing
+
+By default, the import throws a `KRisException` on the first unknown tag or unparsable value
+(e.g. an unknown reference type in `TY`). The message names the tag, the line number and the line content.
+
+If you prefer to continue importing, use the `...WithProblems` variants (`processWithProblems`,
+`processToStreamWithProblems`, `toRisImportResults`). They return a `RisImportResult` per record,
+containing the `record` and the list of `problems` encountered.
+Each `RisImportProblem` provides the `lineNumber`, the `tag`, the untyped `rawValue` and a `message`.
+
+* Unknown tags and unparsable values are skipped - the respective field of the record remains unset.
+* Values exceeding the maximum length of a tag are truncated (as with the default import) and reported
+  as problem with the full raw value.
+
+.Reading RIS records from File, reporting problems [kotlin]
+[subs=attributes+,source,kotlin]
+----
+include::../../../../../subprojects/kris-guide/src/test/kotlin/ch/difty/kris/guide/GuideExamples.kt[tags=processWithProblems]
+----
+
+.Processing RIS records as list of strings, reporting problems [kotlin]
+[subs=attributes+,source,kotlin]
+----
+include::../../../../../subprojects/kris-guide/src/test/kotlin/ch/difty/kris/guide/GuideExamples.kt[tags=passRisLinesWithProblemsAsList]
+----

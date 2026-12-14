@@ -189,3 +189,32 @@ include::../../../../../subprojects/kris-guide/src/test/java/ch/difty/kris/guide
 ----
 include::../../../../../subprojects/kris-guide/src/test/java/ch/difty/kris/guide//GuideExamples.java[tags=processObservables]
 ----
+
+[[_java_import_problems]]
+=== Graceful import: reporting problems instead of throwing
+
+By default, the import throws a `KRisException` on the first unknown tag or unparsable value
+(e.g. an unknown reference type in `TY`). The message names the tag, the line number and the line content.
+
+If you prefer to continue importing, use the `...WithProblems` variants
+(`KRisIO.processWithProblems`, `KRisIO.processToStreamWithProblems`,
+`KRis.processListWithProblems`, `KRis.processObservablesWithProblems`).
+They return a `RisImportResult` per record, providing the record (`getRecord()`)
+and the list of problems encountered (`getProblems()`).
+Each `RisImportProblem` provides the line number, the tag, the untyped raw value and a message.
+
+* Unknown tags and unparsable values are skipped - the respective field of the record remains unset.
+* Values exceeding the maximum length of a tag are truncated (as with the default import) and reported
+  as problem with the full raw value.
+
+.Reading RIS records from Path, reporting problems [Java]
+[subs=attributes+,source,java]
+----
+include::../../../../../subprojects/kris-guide/src/test/java/ch/difty/kris/guide/GuideExamples.java[tags=processWithProblems]
+----
+
+.Processing RIS records as list of strings, reporting problems [Java]
+[subs=attributes+,source,java]
+----
+include::../../../../../subprojects/kris-guide/src/test/java/ch/difty/kris/guide/GuideExamples.java[tags=passRisLinesWithProblemsAsList]
+----

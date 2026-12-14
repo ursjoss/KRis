@@ -7,6 +7,8 @@ import java.util.Collections;
 import java.util.List;
 
 import ch.difty.kris.KRis;
+import ch.difty.kris.RisImportProblem;
+import ch.difty.kris.RisImportResult;
 import ch.difty.kris.domain.RisRecord;
 import ch.difty.kris.domain.RisType;
 import io.reactivex.Observable;
@@ -57,6 +59,24 @@ class KRisUsageTest {
             .blockingSubscribe(records::add);
 
         assertThat(records).hasSize(2);
+    }
+
+    //@formatter:off
+    private final List<String> risLinesWithProblem = List.of(
+        "TY  - FOO",
+        "TI  - A Mathematical Theory of Communication",
+        "ER  - "
+    );
+    //@formatter:on
+
+    @Test
+    void whenProcessingRisLinesWithProblemsAsList_willReturnListOfRisImportResults() {
+        final List<RisImportResult> results = KRis.processListWithProblems(risLinesWithProblem);
+
+        assertThat(results).hasSize(1);
+        final RisImportResult result = results.get(0);
+        assertThat(result.getRecord().getTitle()).isEqualTo("A Mathematical Theory of Communication");
+        assertThat(result.getProblems()).extracting(RisImportProblem::getRawValue).containsExactly("FOO");
     }
 
     private final RisRecord risRecord = new RisRecord.Builder()

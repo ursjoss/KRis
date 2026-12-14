@@ -100,6 +100,20 @@ object KRisProcessingSpec : DescribeSpec({
         }
     }
 
+    describe("with value exceeding max length") {
+        val tooLong = "x".repeat(256)
+        val lines = listOf(
+            "TY  - JOUR",
+            "JO  - $tooLong",
+            "ER  - "
+        )
+        val risRecords = runBlocking { KRis.process(lines.asFlow()).toList() }
+
+        it("should silently truncate the value") {
+            risRecords.first().periodicalNameFullFormatJO shouldBe "x".repeat(255)
+        }
+    }
+
     describe("processing with problems") {
         describe("with invalid reference type") {
             val lines = listOf(

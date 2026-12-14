@@ -116,7 +116,12 @@ nicht verwendet. Der Wrapper ist ein Container mit zwei Gettern und erlaubt in J
 - [x] Spec
 - [x] Schritt 1: Zeilennummer in der Fehlermeldung bei unbekanntem Tag
 - [x] Schritt 2: Ungültiger `TY` → `KRisException`
-- [ ] Schritt 3a–3e
+- [x] Schritt 3a: Strategie im Parser-Kern (`RisImport.parse(lineFlow, onProblem)`)
+- [x] Schritt 3b: `KRis.processWithProblems`, `RisImportResult`, `RisImportProblem` (public, apiDump)
+- [x] Schritt 3c: unbekanntes Tag als Problem. Kein RED möglich, weil 3a/3b es bereits abdecken. Pin-Tests per Mutation geprüft.
+- [ ] Schritt 3d: `processListWithProblems` (`@JvmStatic`), Observable-Variante, Java-Beispiel in kris-guide
+- [ ] Schritt 3e: `maxLength`-Truncation als Problem (nur im neuen API)
+- [ ] Schritt 3f (optional): Extensions in kris-core / kris-io
 - [ ] Schritt 4: Dokumentation
 
 ### Hinweise für Folgesessions
@@ -126,3 +131,6 @@ nicht verwendet. Der Wrapper ist ein Container mit zwei Gettern und erlaubt in J
 - Fehlermeldungen (strikt), Format:
   - unbekanntes Tag: `Unable to parse tag 'XX' in line 3: 'XX  - foo'`
   - ungültiger Wert: `Unable to parse value of tag 'TY' in line 1: 'TY  - FOO'`
+- Öffentliche API-Änderungen: `./gradlew :kris-core:apiDump` ausführen und `api/*.api` mitcommitten (`check` enthält `apiCheck`).
+- Design: `parse` sammelt Probleme pro Record. Die strikte Strategie wirft beim ersten Problem
+  (`process` = `parse { throw }.map { it.record }`), die tolerante ist `{}`.

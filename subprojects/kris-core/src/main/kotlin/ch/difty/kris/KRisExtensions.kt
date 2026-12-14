@@ -57,7 +57,7 @@ public fun Sequence<String>.toRisRecords(scope: CoroutineScope = GlobalScope): S
  */
 @OptIn(DelicateCoroutinesApi::class)
 public fun Sequence<String>.toRisImportResults(scope: CoroutineScope = GlobalScope): Sequence<RisImportResult> =
-    emptySequence()
+    mapSequence(KRis::processWithProblems, scope)
 //endregion
 
 //region:export - RisRecords -> RISFile lines

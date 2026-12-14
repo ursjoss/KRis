@@ -40,7 +40,7 @@ public fun List<String>.toRisRecords(): List<RisRecord> = KRis.processList(this)
  * Converts a list of Strings (representing lines in a RIS file) (as receiver) into a list of [RisImportResult]s.
  * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
  */
-public fun List<String>.toRisImportResults(): List<RisImportResult> = emptyList()
+public fun List<String>.toRisImportResults(): List<RisImportResult> = KRis.processListWithProblems(this)
 
 /**
  * Converts a sequence of Strings (representing lines in a RIS file) (as receiver) into a sequence of [RisRecord]s

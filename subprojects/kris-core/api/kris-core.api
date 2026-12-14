@@ -12,6 +12,7 @@ public final class ch/difty/kris/KRis {
 	public static final fun processList (Ljava/util/List;)Ljava/util/List;
 	public static final fun processListWithProblems (Ljava/util/List;)Ljava/util/List;
 	public static final fun processObservables (Lio/reactivex/Observable;)Lio/reactivex/Observable;
+	public static final fun processObservablesWithProblems (Lio/reactivex/Observable;)Lio/reactivex/Observable;
 	public final fun processWithProblems (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun risTagNames ()Ljava/util/List;
 }

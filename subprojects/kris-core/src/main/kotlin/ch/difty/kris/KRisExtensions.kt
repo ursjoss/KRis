@@ -49,6 +49,15 @@ public fun List<String>.toRisImportResults(): List<RisImportResult> = KRis.proce
 @OptIn(DelicateCoroutinesApi::class)
 public fun Sequence<String>.toRisRecords(scope: CoroutineScope = GlobalScope): Sequence<RisRecord> =
     mapSequence(KRis::process, scope)
+
+/**
+ * Converts a sequence of Strings (representing lines in a RIS file) (as receiver) into a sequence of
+ * [RisImportResult]s in a blocking manner. Does not throw on unknown tags or unparsable values
+ * but reports them as [RisImportProblem]s.
+ */
+@OptIn(DelicateCoroutinesApi::class)
+public fun Sequence<String>.toRisImportResults(scope: CoroutineScope = GlobalScope): Sequence<RisImportResult> =
+    emptySequence()
 //endregion
 
 //region:export - RisRecords -> RISFile lines

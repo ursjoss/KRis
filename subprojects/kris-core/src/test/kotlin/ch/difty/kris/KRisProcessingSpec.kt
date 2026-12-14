@@ -118,6 +118,43 @@ object KRisProcessingSpec : DescribeSpec({
                 )
             }
         }
+
+        describe("with unknown tag") {
+            val lines = listOf(
+                "TY  - JOUR",
+                "XX  - foo",
+                "TI  - title",
+                "ER  - "
+            )
+            val results = runBlocking { KRis.processWithProblems(lines.asFlow()).toList() }
+
+            it("should emit one result") { results shouldHaveSize 1 }
+            it("should still parse the other tags") {
+                results.first().record.type shouldBe RisType.JOUR
+                results.first().record.title shouldBe "title"
+            }
+            it("should report the problem with the raw value") {
+                results.first().problems shouldBe listOf(
+                    RisImportProblem(2, "XX", "foo", "Unable to parse tag 'XX' in line 2: 'XX  - foo'")
+                )
+            }
+        }
+
+        describe("with problems in two records") {
+            val lines = listOf(
+                "TY  - FOO",
+                "ER  - ",
+                "TY  - JOUR",
+                "ER  - ",
+                "TY  - BAR",
+                "ER  - "
+            )
+            val results = runBlocking { KRis.processWithProblems(lines.asFlow()).toList() }
+
+            it("should assign each problem to its record") {
+                results.map { r -> r.problems.map { it.lineNumber } } shouldBe listOf(listOf(1), emptyList(), listOf(5))
+            }
+        }
     }
 
     describe("with RIS file with other fields") {

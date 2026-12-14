@@ -114,7 +114,7 @@ nicht verwendet. Der Wrapper ist ein Container mit zwei Gettern und erlaubt in J
 
 ## 8. Fortschritt / Handover
 - [x] Spec
-- [ ] Schritt 1: Zeilennummer in der Fehlermeldung bei unbekanntem Tag
+- [x] Schritt 1: Zeilennummer in der Fehlermeldung bei unbekanntem Tag
 - [ ] Schritt 2: Ungültiger `TY` → `KRisException`
 - [ ] Schritt 3a–3e
 - [ ] Schritt 4: Dokumentation

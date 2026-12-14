@@ -47,15 +47,23 @@ The format is based on https://keepachangelog.com/en/1.0.0/[Keep a Changelog].
 {url-cl}0.5.26++...++main[Full Changelog]
 
 .Added
+- {url-issues}134[#134] Graceful import: `...WithProblems` variants (`KRis.processWithProblems`,
+  `KRis.processListWithProblems`, `KRis.processObservablesWithProblems`, `toRisImportResults`,
+  `KRisIO.processWithProblems`, `KRisIO.processToStreamWithProblems` and the respective IO extensions)
+  return `RisImportResult`s holding the record and the `RisImportProblem`s
+  (line number, tag, raw value, message) instead of throwing.
+  Values exceeding the maximum tag length are reported as problem with the full raw value.
+
+.Changed
+- {url-issues}134[#134] The `KRisException` thrown on import now names the tag, the line number and the line content
+
+.Fixed
+- {url-issues}134[#134] An invalid reference type (`TY`) throws `KRisException` instead of `IllegalArgumentException`
 
 ////
-.Changed
-
 .Deprecated
 
 .Removed
-
-.Fixed
 
 .Security
 

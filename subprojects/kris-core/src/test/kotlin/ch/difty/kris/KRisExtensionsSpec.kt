@@ -50,6 +50,13 @@ object KRisExtensionsSpec : DescribeSpec({
         it("should report the problem") { results.first().problems.map { p -> p.rawValue } shouldBe listOf("FOO") }
     }
 
+    describe("with a sequence of lines with a problem") {
+        val results = recordWithProblem.asSequence().toRisImportResults().toList()
+
+        it("should extract startPage") { results.first().record.startPage shouldBe "2" }
+        it("should report the problem") { results.first().problems.map { p -> p.rawValue } shouldBe listOf("FOO") }
+    }
+
     describe("with a list of lines - each w/o new lines") {
         it("should extract startPage") {
             recordWithoutNewLines.toRisRecords().first().startPage shouldBe "2"

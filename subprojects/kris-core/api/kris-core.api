@@ -23,6 +23,7 @@ public final class ch/difty/kris/KRisException : java/lang/Throwable {
 
 public final class ch/difty/kris/KRisExtensionsKt {
 	public static final fun getRisTagNames ()Ljava/util/List;
+	public static final fun toRisImportResults (Ljava/util/List;)Ljava/util/List;
 	public static final fun toRisImportResults (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun toRisLines (Ljava/util/List;)Ljava/util/List;
 	public static final fun toRisLines (Ljava/util/List;Ljava/util/List;)Ljava/util/List;

@@ -8,7 +8,6 @@ import ch.difty.kris.implementation.RisImport
 import io.reactivex.Observable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.rx2.asFlow
@@ -46,7 +45,8 @@ public object KRis {
      * Converts a flow of Strings (representing lines in a RIS file) into a flow of [RisImportResult]s.
      * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
      */
-    public fun processWithProblems(lineFlow: Flow<String>): Flow<RisImportResult> = emptyFlow()
+    public fun processWithProblems(lineFlow: Flow<String>): Flow<RisImportResult> =
+        RisImport.processWithProblems(lineFlow)
 
     /**
      * Converts an observable of Strings (representing lines in a RIS file) into an observable of [RisRecord]s

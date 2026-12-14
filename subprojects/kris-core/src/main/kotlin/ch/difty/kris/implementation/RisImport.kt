@@ -2,6 +2,7 @@ package ch.difty.kris.implementation
 
 import ch.difty.kris.KRisException
 import ch.difty.kris.RisImportProblem
+import ch.difty.kris.RisImportResult
 import ch.difty.kris.TAG_SEPARATOR
 import ch.difty.kris.domain.RisRecord
 import ch.difty.kris.domain.RisTag
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.withIndex
 
 private val TAG_LENGTH = RisTag.ER.name.length
@@ -23,14 +25,21 @@ internal object RisImport {
      * Throws a [KRisException] on the first problem encountered.
      */
     internal fun process(lineFlow: Flow<String>): Flow<RisRecord> =
-        parse(lineFlow) { problem -> throw KRisException(problem.message) }
+        parse(lineFlow) { problem -> throw KRisException(problem.message) }.map { it.record }
 
     /**
-     * Parses the lines into [RisRecord]s, delegating every problem encountered to [onProblem].
-     * If [onProblem] returns normally, the offending line is skipped.
+     * Converts a flow of [String]s, conforming to the RIS format into a flow of [RisImportResult]s,
+     * reporting the problems encountered instead of throwing.
      */
-    private fun parse(lineFlow: Flow<String>, onProblem: (RisImportProblem) -> Unit): Flow<RisRecord> = flow {
+    internal fun processWithProblems(lineFlow: Flow<String>): Flow<RisImportResult> = parse(lineFlow) {}
+
+    /**
+     * Parses the lines into [RisImportResult]s, delegating every problem encountered to [onProblem].
+     * If [onProblem] returns normally, the problem is collected and the offending line is skipped.
+     */
+    private fun parse(lineFlow: Flow<String>, onProblem: (RisImportProblem) -> Unit): Flow<RisImportResult> = flow {
         var record = RisRecord()
+        var problems = mutableListOf<RisImportProblem>()
         var previousTag: RisTag? = null
 
         lineFlow.filterNotNull()
@@ -39,10 +48,14 @@ internal object RisImport {
             .collect { (index, l) ->
                 val line = l.removeSuffix("\r\n").removeSuffix("\n").removeSuffix("\r")
                 if (line.isEndOfRecord()) {
-                    emit(record)
+                    emit(RisImportResult(record, problems))
                     record = RisRecord()
+                    problems = mutableListOf()
                 } else {
-                    previousTag = record.fillFrom(line, index + 1, previousTag, onProblem)
+                    previousTag = record.fillFrom(line, index + 1, previousTag) { problem ->
+                        onProblem(problem)
+                        problems += problem
+                    }
                 }
             }
     }

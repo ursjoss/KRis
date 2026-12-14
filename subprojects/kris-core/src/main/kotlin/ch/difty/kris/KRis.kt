@@ -70,7 +70,9 @@ public object KRis {
      * in blocking manner. Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
      */
     @JvmStatic
-    public fun processListWithProblems(risLines: List<String>): List<RisImportResult> = emptyList()
+    public fun processListWithProblems(risLines: List<String>): List<RisImportResult> = runBlocking {
+        processWithProblems(risLines.asFlow()).toList()
+    }
 
 //endregion
 

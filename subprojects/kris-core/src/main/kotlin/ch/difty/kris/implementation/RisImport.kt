@@ -52,7 +52,12 @@ internal object RisImport {
         val tag = RisTag.fromName(tagName)
             ?: if (previousTag == RisTag.AB) RisTag.AB
             else throw KRisException("Unable to parse tag '$tagName' in line $lineNumber: '$line'")
-        tag.setInto(this, tag.typeSafeValueFrom(line))
+        val value = try {
+            tag.typeSafeValueFrom(line)
+        } catch (_: IllegalArgumentException) {
+            throw KRisException("Unable to parse value of tag '$tagName' in line $lineNumber: '$line'")
+        }
+        tag.setInto(this, value)
         return tag
     }
 

@@ -1,6 +1,7 @@
 package ch.difty.kris.implementation
 
 import ch.difty.kris.KRisException
+import ch.difty.kris.RisImportProblem
 import ch.difty.kris.TAG_SEPARATOR
 import ch.difty.kris.domain.RisRecord
 import ch.difty.kris.domain.RisTag
@@ -19,8 +20,16 @@ internal object RisImport {
 
     /**
      * Converts a flow of [String]s, conforming to the RIS format into a flow of [RisRecord]s.
+     * Throws a [KRisException] on the first problem encountered.
      */
-    internal fun process(lineFlow: Flow<String>): Flow<RisRecord> = flow {
+    internal fun process(lineFlow: Flow<String>): Flow<RisRecord> =
+        parse(lineFlow) { problem -> throw KRisException(problem.message) }
+
+    /**
+     * Parses the lines into [RisRecord]s, delegating every problem encountered to [onProblem].
+     * If [onProblem] returns normally, the offending line is skipped.
+     */
+    private fun parse(lineFlow: Flow<String>, onProblem: (RisImportProblem) -> Unit): Flow<RisRecord> = flow {
         var record = RisRecord()
         var previousTag: RisTag? = null
 
@@ -33,7 +42,7 @@ internal object RisImport {
                     emit(record)
                     record = RisRecord()
                 } else {
-                    previousTag = record.fillFrom(line, index + 1, previousTag)
+                    previousTag = record.fillFrom(line, index + 1, previousTag, onProblem)
                 }
             }
     }
@@ -42,30 +51,35 @@ internal object RisImport {
 
     /**
      * Fills the tag and the respective value into the [RisRecord] (receiver).
+     * Problems (unknown tag, unparsable value) are delegated to [onProblem], skipping the line.
      * Returns the tag as context for parsing the next line.
      */
-    private fun RisRecord.fillFrom(line: String, lineNumber: Int, previousTag: RisTag?): RisTag? {
+    private fun RisRecord.fillFrom(
+        line: String,
+        lineNumber: Int,
+        previousTag: RisTag?,
+        onProblem: (RisImportProblem) -> Unit,
+    ): RisTag? {
         if (line.length < START_INDEX_VALUE + 1)
             return previousTag
 
         val tagName = line.substring(0, TAG_LENGTH)
-        val tag = RisTag.fromName(tagName)
-            ?: if (previousTag == RisTag.AB) RisTag.AB
-            else throw KRisException("Unable to parse tag '$tagName' in line $lineNumber: '$line'")
-        val value = try {
-            tag.typeSafeValueFrom(line)
-        } catch (_: IllegalArgumentException) {
-            throw KRisException("Unable to parse value of tag '$tagName' in line $lineNumber: '$line'")
-        }
-        tag.setInto(this, value)
-        return tag
+        val rawValue = line.substring(START_INDEX_VALUE).trim()
+        fun report(reason: String) =
+            onProblem(RisImportProblem(lineNumber, tagName, rawValue, "$reason in line $lineNumber: '$line'"))
+
+        val tag = RisTag.fromName(tagName) ?: RisTag.AB.takeIf { previousTag == RisTag.AB }
+        if (tag == null)
+            report("Unable to parse tag '$tagName'")
+        else
+            tag.typeSafeValueFrom(rawValue)?.let { tag.setInto(this, it) }
+                ?: report("Unable to parse value of tag '$tagName'")
+        return tag ?: previousTag
     }
 
-    private fun RisTag.typeSafeValueFrom(line: String): Any {
-        val rawValue: String = line.substring(START_INDEX_VALUE).trim()
-        return when (kClass) {
-            RisType::class -> RisType.valueOf(rawValue)
-            else -> rawValue.truncatedTo(maxLength)
-        }
+    /** Returns the value converted to the type of the tag - or null if it cannot be converted. */
+    private fun RisTag.typeSafeValueFrom(rawValue: String): Any? = when (kClass) {
+        RisType::class -> RisType.entries.firstOrNull { it.name == rawValue }
+        else -> rawValue.truncatedTo(maxLength)
     }
 }

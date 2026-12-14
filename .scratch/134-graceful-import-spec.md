@@ -54,14 +54,15 @@ Vorbehaltlich der Entscheidung zu Abschnitt 6, Option 3. Rohwerte werden nur bei
   `RisImportProblem` (Zeile, `TY`, Rohwert).
 - 3c: Ein unbekanntes Tag wird als Problem gesammelt, ohne Exception.
 - 3d: Java-freundliche Varianten `processListWithProblems` und Observable, dazu ein Java-Beispiel in `kris-guide`.
-- 3e (optional, bei Bedarf): Extensions in `kris-core` und `kris-io`.
+- 3e: Wert länger als `maxLength` (F3): Der Record erhält den abgeschnittenen Wert, das Problem enthält den vollen Rohwert. Das strikte API schneidet weiterhin still ab und wirft nicht (Rückwärtskompatibilität).
+- 3f (optional, bei Bedarf): Extensions in `kris-core` und `kris-io`.
 - Export: Probleme werden nicht exportiert. Ein Roundtrip fehlerhafter Daten ist kein Ziel.
 
 ### Schritt 4 – Dokumentation
 - KDoc in `KRis`, `KRisExtensions`, `ImportExtensions` und `KRisIO`, dazu `kris-guide`/`README.adoc` und `CHANGELOG.adoc`.
 
 ## 4. Nicht im Scope
-- Abschneiden auf `maxLength` (F3). Vorschlag: separates Ticket, Ausnahme nur auf Wunsch.
+- (F3 ist jetzt im Scope, siehe Schritt 3e.)
 - Die heutige Behandlung von unbekannten Tags nach `AB` als Fortsetzung des Abstracts (inklusive Überschreiben).
 - Das `Throwable`-Erbe von `KRisException`.
 - Rohwerte für **alle** Tags behalten.
@@ -71,6 +72,8 @@ Vorbehaltlich der Entscheidung zu Abschnitt 6, Option 3. Rohwerte werden nur bei
 - Commits: `test: [#134] RED …`, `feat: [#134] GREEN …`, `refactor: [#134] …`.
 - `.scratch/` wird committet, weil es auch für Handovers dient, und vor dem Merge voraussichtlich gelöscht.
 - Vorgabe: Das bestehende API bleibt unverändert. Neues API kommt nur additiv dazu (Open/Closed Principle).
+- Option 3 ist bestätigt, ebenso die Namen `processWithProblems`, `RisImportResult` und `RisImportProblem`.
+- F3 (`maxLength`) gehört zu diesem Ticket (Schritt 3e).
 
 ## 6. Fallback-Mechanismus – Optionen im Vergleich
 
@@ -107,6 +110,11 @@ nicht verwendet. Der Wrapper ist ein Container mit zwei Gettern und erlaubt in J
   neu `KRisException` statt `IllegalArgumentException`. Das ist ein bewusster Bugfix, weil das KDoc es bereits so verspricht.
 
 ## 7. Offene Fragen
-1. Option 3 aus Abschnitt 6 bestätigen?
-2. Namen: `processWithProblems` / `RisImportResult` / `RisImportProblem`, oder Alternativen?
-3. `maxLength`-Truncation (F3): Separates Ticket ok?
+- keine
+
+## 8. Fortschritt / Handover
+- [x] Spec
+- [ ] Schritt 1: Zeilennummer in der Fehlermeldung bei unbekanntem Tag
+- [ ] Schritt 2: Ungültiger `TY` → `KRisException`
+- [ ] Schritt 3a–3e
+- [ ] Schritt 4: Dokumentation

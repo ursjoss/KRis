@@ -34,11 +34,11 @@ internal object RisImport {
     internal fun processWithProblems(lineFlow: Flow<String>): Flow<RisImportResult> = parse(lineFlow) {}
 
     /**
-     * Parses the lines into [RisImportResult]s, delegating every error encountered to [onProblem].
-     * If [onProblem] returns normally, the error is collected and the offending line is skipped.
-     * Warnings (e.g. truncated values) are collected without involving [onProblem].
+     * Parses the lines into [RisImportResult]s, delegating every error encountered to [handleError] (strategy).
+     * If [handleError] returns normally, the error is collected and the offending line is skipped.
+     * Warnings (e.g. truncated values) are collected without involving [handleError].
      */
-    private fun parse(lineFlow: Flow<String>, onProblem: (RisImportProblem) -> Unit): Flow<RisImportResult> = flow {
+    private fun parse(lineFlow: Flow<String>, handleError: (RisImportProblem) -> Unit): Flow<RisImportResult> = flow {
         var record = RisRecord()
         var problems = mutableListOf<RisImportProblem>()
         var previousTag: RisTag? = null
@@ -58,7 +58,7 @@ internal object RisImport {
                         index + 1,
                         previousTag,
                         onError = { problem ->
-                            onProblem(problem)
+                            handleError(problem)
                             problems += problem
                         },
                         onWarning = { problem -> problems += problem },

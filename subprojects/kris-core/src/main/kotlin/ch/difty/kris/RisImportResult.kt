@@ -4,7 +4,7 @@ import ch.difty.kris.domain.RisRecord
 
 /**
  * The imported [record] together with the [problems] encountered while importing it.
- * Fields affected by a problem are left unset in the [record].
+ * Fields with an unparsable value are left unset in the [record], truncated values are kept truncated.
  */
 public data class RisImportResult(
     val record: RisRecord,

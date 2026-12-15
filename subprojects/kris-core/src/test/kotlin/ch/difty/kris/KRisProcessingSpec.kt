@@ -127,6 +127,25 @@ object KRisProcessingSpec : DescribeSpec({
         }
     }
 
+    describe("with continuation line starting with ER") {
+        val lines = listOf("TY  - JOUR", "AB  - Red blood cells.", "ERythrocytes are red.", "TI  - title", "ER  - ")
+
+        it("should not end the record early") {
+            val records = runBlocking { KRis.process(lines.asFlow()).toList() }
+            records shouldHaveSize 1
+            records.first().title shouldBe "title"
+        }
+    }
+
+    describe("with end of record tag without trailing blank") {
+        val lines = listOf("TY  - JOUR", "ER  -", "TY  - BOOK", "ER  -")
+
+        it("should end the record") {
+            runBlocking { KRis.process(lines.asFlow()).toList() }.map { it.type } shouldBe
+                listOf(RisType.JOUR, RisType.BOOK)
+        }
+    }
+
     describe("with invalid ris tag and long raw value") {
         val longValue = "x".repeat(300)
         val lines = listOf("XX  - $longValue")

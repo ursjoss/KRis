@@ -1,10 +1,12 @@
 package ch.difty.kris
 
 import ch.difty.kris.RisImportProblem.Kind.INVALID_VALUE
+import ch.difty.kris.RisImportProblem.Kind.ORPHAN_LINE
 import ch.difty.kris.RisImportProblem.Kind.TRUNCATED
 import ch.difty.kris.RisImportProblem.Kind.UNKNOWN_TAG
 import ch.difty.kris.RisImportProblem.Severity.ERROR
 import ch.difty.kris.RisImportProblem.Severity.WARNING
+import ch.difty.kris.domain.RisRecord
 import ch.difty.kris.domain.RisType
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
@@ -296,11 +298,64 @@ object KRisProcessingSpec : DescribeSpec({
                 "XX  - $abstract2",
                 "ER  - "
             )
-            val risRecords = runBlocking { KRis.process(lines.asFlow()).toList() }
+            it("should throw, as an unknown tag is not a continuation of the abstract") {
+                shouldThrow<KRisException> {
+                    KRis.process(lines.asFlow()).toList()
+                }.problem?.kind shouldBe UNKNOWN_TAG
+            }
+            it("should keep the abstract when reporting problems") {
+                val result = runBlocking { KRis.processWithProblems(lines.asFlow()).toList() }.first()
+                result.record.abstr shouldBe abstract
+                result.problems.map { p -> p.kind } shouldBe listOf(UNKNOWN_TAG)
+            }
+        }
+    }
 
-            it("should be parsed into one single RisRecord") { risRecords shouldHaveSize 1 }
-            it("should have the reference type $type") { risRecords.first().type shouldBe RisType.JOUR }
-            it("should have abstract $abstract2") { risRecords.first().abstr shouldBe abstract2 }
+    describe("with continuation lines") {
+        fun resultOf(vararg lines: String) =
+            runBlocking { KRis.processWithProblems(lines.asList().asFlow()).toList() }.first()
+
+        it("should append continuation lines of the abstract with new line") {
+            val result = resultOf("TY  - JOUR", "AB  - OBJECTIVE: a.", "METHODS: b.", "RESULTS: c.", "ER  - ")
+            result.record.abstr shouldBe "OBJECTIVE: a.\nMETHODS: b.\nRESULTS: c."
+            result.problems shouldBe emptyList()
+        }
+        it("should append a continuation line of the title") {
+            resultOf("TY  - JOUR", "TI  - first part", "second part", "ER  - ").record.title shouldBe
+                "first part\nsecond part"
+        }
+        it("should append short continuation lines unchanged") {
+            resultOf("TY  - JOUR", "AB  - text", "end.", "  x", "ER  - ").record.abstr shouldBe "text\nend.\n  x"
+        }
+        it("should append a continuation line to the last element of a list tag") {
+            resultOf("TY  - JOUR", "AU  - Doe, J.", "AU  - Roe,", "R.", "ER  - ").record.authors shouldBe
+                listOf("Doe, J.", "Roe,\nR.")
+        }
+        it("should report a continuation line of the reference type as invalid value") {
+            resultOf("TY  - JOUR", "continued", "ER  - ").problems.map { p -> p.kind } shouldBe listOf(INVALID_VALUE)
+        }
+        it("should truncate a continued value exceeding max length") {
+            val result = resultOf("TY  - JOUR", "JO  - ${"x".repeat(250)}", "y".repeat(10), "ER  - ")
+            result.record.periodicalNameFullFormatJO shouldBe "x".repeat(250) + "\n" + "y".repeat(4)
+            result.problems.map { p -> p.kind } shouldBe listOf(TRUNCATED)
+        }
+        it("should report a line before the first tag as orphan line") {
+            resultOf("Exported by some tool", "TY  - JOUR", "ER  - ").problems shouldBe listOf(
+                RisImportProblem(ORPHAN_LINE, 1, "", "Exported by some tool", "Unable to assign line to a tag in line 1")
+            )
+        }
+        it("should throw on a line before the first tag in strict mode") {
+            shouldThrow<KRisException> {
+                KRis.process(listOf("Exported by some tool", "TY  - JOUR", "ER  - ").asFlow()).toList()
+            }.problem?.kind shouldBe ORPHAN_LINE
+        }
+        it("should not throw on continuation lines in strict mode") {
+            val lines = listOf("TY  - JOUR", "TI  - first part", "second part", "ER  - ")
+            runBlocking { KRis.process(lines.asFlow()).toList() }.first().title shouldBe "first part\nsecond part"
+        }
+        it("should import an exported multi-line value unchanged") {
+            val record = RisRecord(type = RisType.JOUR, abstr = "OBJECTIVE: a.\nMETHODS: b.")
+            KRis.processList(KRis.buildFromList(listOf(record))).first().abstr shouldBe record.abstr
         }
     }
 })

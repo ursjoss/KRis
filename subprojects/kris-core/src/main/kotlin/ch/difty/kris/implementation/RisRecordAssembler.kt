@@ -3,6 +3,7 @@ package ch.difty.kris.implementation
 import ch.difty.kris.RisImportProblem
 import ch.difty.kris.RisImportProblem.Kind
 import ch.difty.kris.RisImportProblem.Kind.INVALID_VALUE
+import ch.difty.kris.RisImportProblem.Kind.ORPHAN_LINE
 import ch.difty.kris.RisImportProblem.Kind.TRUNCATED
 import ch.difty.kris.RisImportProblem.Kind.UNKNOWN_TAG
 import ch.difty.kris.RisImportProblem.Severity.ERROR
@@ -15,11 +16,16 @@ import ch.difty.kris.truncatedTo
 
 private val TAG_LENGTH = RisTag.ER.name.length
 private val START_INDEX_VALUE = TAG_LENGTH + TAG_SEPARATOR.length
-private const val BYTE_ORDER_MARK = "\uFEFF"
+private const val BYTE_ORDER_MARK = "﻿"
 private val END_OF_RECORD = Regex("ER  -( |$)")
+private val TAG_LINE = Regex("[A-Z][A-Z0-9]  -( |$)")
 
 /**
  * Assembles [RisImportResult]s from RIS lines, accepted one by one.
+ *
+ * A line matching `XX  - ` (two character tag) is a tag line. Any other non-blank line continues the value
+ * of the preceding tag and is appended to it with a new line.
+ *
  * Every problem with severity [RisImportProblem.Severity.ERROR] is delegated to [handleError] (strategy).
  * If [handleError] returns normally, the error is collected and the offending line is skipped.
  * Warnings (e.g. truncated values) are collected without involving [handleError].
@@ -40,52 +46,68 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
             .let { if (lineNumber == 1) it.removePrefix(BYTE_ORDER_MARK) else it }
         return when {
             line.isBlank() -> null
-            line.isEndOfRecord() -> completeRecord()
+            END_OF_RECORD.matchesAt(line, 0) -> completeRecord()
             else -> {
-                previousTag = record.fillFrom(line)
+                previousTag = if (TAG_LINE.matchesAt(line, 0)) fillTagLine(line) else fillContinuationLine(line)
                 null
             }
         }
     }
 
-    private fun String.isEndOfRecord() = END_OF_RECORD.matchesAt(this, 0)
-
     private fun completeRecord(): RisImportResult = RisImportResult(record, problems).also {
         record = RisRecord()
         problems = mutableListOf()
+        previousTag = null
     }
 
-    private fun report(problem: RisImportProblem) {
+    private fun report(kind: Kind, tag: String, rawValue: String, reason: String) {
+        val problem = RisImportProblem(kind, lineNumber, tag, rawValue, "$reason in line $lineNumber")
         if (problem.severity == ERROR) handleError(problem)
         problems += problem
     }
 
-    /**
-     * Fills the tag and the respective value into the [RisRecord] (receiver).
-     * Problems are [report]ed: on errors (unknown tag, unparsable value) the line is skipped,
-     * on warnings (value truncated) the truncated value is kept.
-     * Returns the tag as context for parsing the next line.
-     */
-    private fun RisRecord.fillFrom(line: String): RisTag? {
-        if (line.length < START_INDEX_VALUE + 1)
-            return previousTag
-
+    /** Sets the value of a tag line. Returns the tag as context for continuation lines, null if unknown. */
+    private fun fillTagLine(line: String): RisTag? {
         val tagName = line.substring(0, TAG_LENGTH)
-        val rawValue = line.substring(START_INDEX_VALUE).trim()
-        fun problem(kind: Kind, reason: String) =
-            RisImportProblem(kind, lineNumber, tagName, rawValue, "$reason in line $lineNumber")
-
-        val tag = RisTag.fromName(tagName) ?: RisTag.AB.takeIf { previousTag == RisTag.AB }
-        if (tag == null)
-            report(problem(UNKNOWN_TAG, "Unable to parse tag '$tagName'"))
-        else
-            tag.typeSafeValueFrom(rawValue)?.let { tag.setInto(this, it) }
-                ?: report(problem(INVALID_VALUE, "Unable to parse value of tag '$tagName'"))
-        tag?.maxLength?.takeIf { rawValue.length > it }?.let {
-            report(problem(TRUNCATED, "Value of tag '$tagName' truncated to $it characters"))
+        val rawValue = line.substring(minOf(START_INDEX_VALUE, line.length)).trim()
+        val tag = RisTag.fromName(tagName)
+        when {
+            tag == null -> report(UNKNOWN_TAG, tagName, rawValue, "Unable to parse tag '$tagName'")
+            rawValue.isNotEmpty() -> setValue(tag, rawValue)
         }
-        return tag ?: previousTag
+        return tag
     }
+
+    /** Appends a continuation line to the value of the preceding tag. Returns that tag as context. */
+    private fun fillContinuationLine(line: String): RisTag? {
+        val tag = previousTag
+        when {
+            tag == null -> report(ORPHAN_LINE, "", line, "Unable to assign line to a tag")
+            tag.kClass == RisType::class -> report(INVALID_VALUE, tag.name, line, invalidValueReason(tag))
+            else -> appendTo(tag, line)
+        }
+        return tag
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun appendTo(tag: RisTag, line: String) {
+        when (val current = tag.getFrom(record)) {
+            is MutableList<*> -> (current as MutableList<String>).apply {
+                if (isEmpty()) add(line) else set(lastIndex, last() + "\n" + line)
+            }
+            else -> setValue(tag, (current as String?)?.let { "$it\n$line" } ?: line)
+        }
+    }
+
+    private fun setValue(tag: RisTag, rawValue: String) {
+        tag.typeSafeValueFrom(rawValue)?.let { tag.setInto(record, it) }
+            ?: report(INVALID_VALUE, tag.name, rawValue, invalidValueReason(tag))
+        tag.maxLength?.takeIf { rawValue.length > it }?.let {
+            report(TRUNCATED, tag.name, rawValue, "Value of tag '${tag.name}' truncated to $it characters")
+        }
+    }
+
+    private fun invalidValueReason(tag: RisTag) = "Unable to parse value of tag '${tag.name}'"
 
     /** Returns the value converted to the type of the tag - or null if it cannot be converted. */
     private fun RisTag.typeSafeValueFrom(rawValue: String): Any? = when (kClass) {

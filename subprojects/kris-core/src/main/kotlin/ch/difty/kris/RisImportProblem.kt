@@ -27,6 +27,9 @@ public data class RisImportProblem(
 
         /** The value exceeds the maximum length of the tag and was truncated. */
         TRUNCATED(Severity.WARNING),
+
+        /** The line is neither a tag line nor a continuation of a preceding tag, e.g. a header line. */
+        ORPHAN_LINE(Severity.ERROR),
     }
 
     /** The severity of a problem. */

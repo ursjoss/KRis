@@ -3,6 +3,8 @@ package ch.difty.kris
 import ch.difty.kris.RisImportProblem.Kind.INVALID_VALUE
 import ch.difty.kris.RisImportProblem.Kind.TRUNCATED
 import ch.difty.kris.RisImportProblem.Kind.UNKNOWN_TAG
+import ch.difty.kris.RisImportProblem.Severity.ERROR
+import ch.difty.kris.RisImportProblem.Severity.WARNING
 import ch.difty.kris.domain.RisType
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
@@ -176,6 +178,19 @@ object KRisProcessingSpec : DescribeSpec({
                         "Value of tag 'JO' truncated to 255 characters in line 2: 'JO  - $tooLong'"
                     )
                 )
+            }
+        }
+
+        describe("severity derived from kind") {
+            it("should be ERROR for unknown tag and invalid value") {
+                UNKNOWN_TAG.severity shouldBe ERROR
+                INVALID_VALUE.severity shouldBe ERROR
+            }
+            it("should be WARNING for truncated value") {
+                TRUNCATED.severity shouldBe WARNING
+            }
+            it("should be accessible on the problem") {
+                RisImportProblem(TRUNCATED, 1, "JO", "x", "msg").severity shouldBe WARNING
             }
         }
 

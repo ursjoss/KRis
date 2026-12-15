@@ -56,12 +56,13 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
         }
     }
 
-    private fun completeRecord(): RisImportResult = RisImportResult(record, problems, firstLineNumber ?: lineNumber, lineNumber).also {
-        firstLineNumber = null
-        record = RisRecord()
-        problems = mutableListOf()
-        previousTag = null
-    }
+    private fun completeRecord(): RisImportResult =
+        RisImportResult(record, problems, firstLineNumber ?: lineNumber, lineNumber).also {
+            firstLineNumber = null
+            record = RisRecord()
+            problems = mutableListOf()
+            previousTag = null
+        }
 
     private fun report(kind: Kind, tag: String, rawValue: String, reason: String) {
         val problem = RisImportProblem(kind, lineNumber, tag, rawValue, "$reason in line $lineNumber")

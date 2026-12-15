@@ -1,15 +1,19 @@
 package ch.difty.kris.usage;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import ch.difty.kris.KRis;
+import ch.difty.kris.KRisException;
 import ch.difty.kris.RisImportProblem;
 import ch.difty.kris.RisImportResult;
 import ch.difty.kris.domain.RisRecord;
+import ch.difty.kris.domain.RisTag;
 import ch.difty.kris.domain.RisType;
 import io.reactivex.Observable;
 import org.junit.jupiter.api.Test;
@@ -77,6 +81,35 @@ class KRisUsageTest {
         final RisImportResult result = results.get(0);
         assertThat(result.getRecord().getTitle()).isEqualTo("A Mathematical Theory of Communication");
         assertThat(result.getProblems()).extracting(RisImportProblem::getRawValue).containsExactly("FOO");
+    }
+
+    @Test
+    void whenProcessingRisLinesWithProblems_problemHasKindAndSeverity_resultHasLineNumbers() {
+        final RisImportResult result = KRis.processListWithProblems(risLinesWithProblem).get(0);
+
+        final RisImportProblem problem = result.getProblems().get(0);
+        assertThat(problem.getKind()).isEqualTo(RisImportProblem.Kind.INVALID_VALUE);
+        assertThat(problem.getSeverity()).isEqualTo(RisImportProblem.Severity.ERROR);
+        assertThat(problem.getLineNumber()).isEqualTo(1);
+        assertThat(result.getFirstLineNumber()).isEqualTo(1);
+        assertThat(result.getLastLineNumber()).isEqualTo(3);
+    }
+
+    @Test
+    void whenProcessingRisLinesWithProblemStrictly_exceptionProvidesProblem() {
+        assertThatThrownBy(() -> KRis.processList(risLinesWithProblem))
+            .isInstanceOfSatisfying(KRisException.class, e ->
+                assertThat(e.getProblem().getKind()).isEqualTo(RisImportProblem.Kind.INVALID_VALUE));
+    }
+
+    @Test
+    void tagValues_areReadOnly() {
+        final Map<RisTag, Object> tagValues = KRis.processList(risLines).get(0).tagValues();
+
+        assertThat(tagValues).containsEntry(RisTag.TY, RisType.JOUR);
+        assertThatThrownBy(() -> tagValues.put(RisTag.AB, "x")).isInstanceOf(UnsupportedOperationException.class);
+        @SuppressWarnings("unchecked") final List<String> authors = (List<String>) tagValues.get(RisTag.AU);
+        assertThatThrownBy(() -> authors.add("x")).isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test

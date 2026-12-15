@@ -82,6 +82,7 @@ public object KRisIO {
      * Converts the RISFile lines provided by the reader into a list of [RisImportResult]s.
      * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
      * May throw an [IOException] if the reader fails to deliver lines.
+     * The reader is closed after all lines have been read.
      */
     @JvmStatic
     @JvmOverloads
@@ -90,9 +91,10 @@ public object KRisIO {
         reader: Reader,
         dispatchers: DispatcherProvider = DefaultDispatcherProvider,
     ): List<RisImportResult> =
-        runBlocking(dispatchers.io) {
-            val lineFlow = BufferedReader(reader).lineSequence().asFlow()
-            KRis.processWithProblems(lineFlow).toList()
+        BufferedReader(reader).use { bufferedReader ->
+            runBlocking(dispatchers.io) {
+                KRis.processWithProblems(bufferedReader.lineSequence().asFlow()).toList()
+            }
         }
 
     /**

@@ -10,6 +10,7 @@ import java.util.stream.Stream
  * Converts the RISFile lines provided by the [Reader] as receiver into a list of [RisImportResult]s.
  * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
  * May throw an [IOException] if the reader fails to deliver lines.
+ * The reader is closed after all lines have been read.
  */
 @JvmOverloads
 public fun Reader.processWithProblems(dispatchers: DispatcherProvider = DefaultDispatcherProvider): List<RisImportResult> =

@@ -311,6 +311,31 @@ object KRisProcessingSpec : DescribeSpec({
         }
     }
 
+    describe("line numbers of records") {
+        val lines = listOf(
+            "",
+            "TY  - JOUR",
+            "ER  - ",
+            "",
+            "Header of some exporter",
+            "TY  - BOOK",
+            "AB  - x",
+            "XX  - unknown",
+            "ER  - ",
+            "",
+        )
+        val results = runBlocking { KRis.processWithProblems(lines.asFlow()).toList() }
+
+        it("should range from the first non-empty line to the end of record line") {
+            results.map { r -> r.firstLineNumber..r.lastLineNumber } shouldBe listOf(2..3, 5..9)
+        }
+        it("should contain the line numbers of all problems of the record") {
+            results.forEach { r ->
+                r.problems.forEach { p -> (p.lineNumber in r.firstLineNumber..r.lastLineNumber) shouldBe true }
+            }
+        }
+    }
+
     describe("with continuation lines") {
         fun resultOf(vararg lines: String) =
             runBlocking { KRis.processWithProblems(lines.asList().asFlow()).toList() }.first()

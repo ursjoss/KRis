@@ -15,7 +15,7 @@ internal object RisImport {
      * Throws a [KRisException] on the first problem encountered.
      */
     internal fun process(lineFlow: Flow<String>): Flow<RisRecord> =
-        parse(lineFlow) { problem -> throw KRisException("${problem.message}: '${problem.rawValue}'") }.map { it.record }
+        parse(lineFlow) { problem -> throw KRisException("${problem.message}: '${problem.rawValue}'", problem) }.map { it.record }
 
     /**
      * Converts a flow of [String]s, conforming to the RIS format into a flow of [RisImportResult]s,

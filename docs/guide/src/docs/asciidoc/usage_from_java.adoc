@@ -206,11 +206,19 @@ Each `RisImportProblem` provides the line number, the tag, the untyped raw value
 * Unknown tags and unparsable values are skipped - the respective field of the record remains unset.
 * Values exceeding the maximum length of a tag are truncated (as with the default import) and reported
   as problem with the full raw value.
+* The `processToStreamWithProblems` variants are lazy: lines are read only as far as needed for the next result.
+  Closing the stream closes the underlying reader, so use the stream within try-with-resources.
 
 .Reading RIS records from Path, reporting problems [Java]
 [subs=attributes+,source,java]
 ----
 include::../../../../../subprojects/kris-guide/src/test/java/ch/difty/kris/guide/GuideExamples.java[tags=processWithProblems]
+----
+
+.Streaming RIS records lazily from Path, reporting problems [Java]
+[subs=attributes+,source,java]
+----
+include::../../../../../subprojects/kris-guide/src/test/java/ch/difty/kris/guide/GuideExamples.java[tags=processToStreamWithProblems]
 ----
 
 .Processing RIS records as list of strings, reporting problems [Java]

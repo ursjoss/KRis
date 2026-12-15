@@ -53,6 +53,7 @@ The format is based on https://keepachangelog.com/en/1.0.0/[Keep a Changelog].
   return `RisImportResult`s holding the record and the `RisImportProblem`s
   (line number, tag, raw value, message) instead of throwing.
   Values exceeding the maximum tag length are reported as problem with the full raw value.
+  `processToStreamWithProblems` streams lazily (lines are read on demand); closing the stream closes the reader.
 
 .Changed
 - {url-issues}134[#134] The `KRisException` thrown on import now names the tag, the line number and the line content

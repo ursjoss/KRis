@@ -224,6 +224,16 @@ public class GuideExamples {
         // end::processWithProblems[]
     }
 
+    void processToStreamWithProblems() throws IOException {
+        // tag::processToStreamWithProblems[]
+        try (Stream<RisImportResult> results = KRisIO.processToStreamWithProblems("import.ris")) {
+            results
+                .filter(result -> !result.getProblems().isEmpty())
+                .forEach(result -> System.out.println(result.getProblems()));
+        }
+        // end::processToStreamWithProblems[]
+    }
+
     void passRisLinesWithProblemsAsList() {
         // tag::passRisLinesWithProblemsAsList[]
         final List<String> lines = List.of(); // TODO

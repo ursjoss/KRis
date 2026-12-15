@@ -19,6 +19,8 @@ public final class ch/difty/kris/KRis {
 
 public final class ch/difty/kris/KRisException : java/lang/Throwable {
 	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Lch/difty/kris/RisImportProblem;)V
+	public final fun getProblem ()Lch/difty/kris/RisImportProblem;
 }
 
 public final class ch/difty/kris/KRisExtensionsKt {

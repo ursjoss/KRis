@@ -13,7 +13,13 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.rx2.asFlow
 import kotlinx.coroutines.rx2.asObservable
 
-public class KRisException(message: String) : Throwable(message)
+/**
+ * Thrown if RIS lines cannot be parsed successfully. If caused by a problem encountered while importing,
+ * [problem] provides its details (kind, line number, tag, raw value) - otherwise it is null.
+ */
+public class KRisException(message: String, public val problem: RisImportProblem?) : Throwable(message) {
+    public constructor(message: String) : this(message, null)
+}
 
 internal const val TAG_SEPARATOR = "  - "
 

@@ -5,6 +5,7 @@ import ch.difty.kris.RisImportProblem.Kind
 import ch.difty.kris.RisImportProblem.Kind.INVALID_VALUE
 import ch.difty.kris.RisImportProblem.Kind.TRUNCATED
 import ch.difty.kris.RisImportProblem.Kind.UNKNOWN_TAG
+import ch.difty.kris.RisImportProblem.Severity.ERROR
 import ch.difty.kris.RisImportResult
 import ch.difty.kris.TAG_SEPARATOR
 import ch.difty.kris.domain.RisRecord
@@ -17,7 +18,7 @@ private val START_INDEX_VALUE = TAG_LENGTH + TAG_SEPARATOR.length
 
 /**
  * Assembles [RisImportResult]s from RIS lines, accepted one by one.
- * Every error encountered is delegated to [handleError] (strategy).
+ * Every problem with severity [RisImportProblem.Severity.ERROR] is delegated to [handleError] (strategy).
  * If [handleError] returns normally, the error is collected and the offending line is skipped.
  * Warnings (e.g. truncated values) are collected without involving [handleError].
  */
@@ -51,19 +52,15 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
         problems = mutableListOf()
     }
 
-    private fun onError(problem: RisImportProblem) {
-        handleError(problem)
-        problems += problem
-    }
-
-    private fun onWarning(problem: RisImportProblem) {
+    private fun report(problem: RisImportProblem) {
+        if (problem.severity == ERROR) handleError(problem)
         problems += problem
     }
 
     /**
      * Fills the tag and the respective value into the [RisRecord] (receiver).
-     * Errors (unknown tag, unparsable value) are delegated to [onError], skipping the line.
-     * Warnings (value truncated) are delegated to [onWarning], keeping the truncated value.
+     * Problems are [report]ed: on errors (unknown tag, unparsable value) the line is skipped,
+     * on warnings (value truncated) the truncated value is kept.
      * Returns the tag as context for parsing the next line.
      */
     private fun RisRecord.fillFrom(line: String): RisTag? {
@@ -77,12 +74,12 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
 
         val tag = RisTag.fromName(tagName) ?: RisTag.AB.takeIf { previousTag == RisTag.AB }
         if (tag == null)
-            onError(problem(UNKNOWN_TAG, "Unable to parse tag '$tagName'"))
+            report(problem(UNKNOWN_TAG, "Unable to parse tag '$tagName'"))
         else
             tag.typeSafeValueFrom(rawValue)?.let { tag.setInto(this, it) }
-                ?: onError(problem(INVALID_VALUE, "Unable to parse value of tag '$tagName'"))
+                ?: report(problem(INVALID_VALUE, "Unable to parse value of tag '$tagName'"))
         tag?.maxLength?.takeIf { rawValue.length > it }?.let {
-            onWarning(problem(TRUNCATED, "Value of tag '$tagName' truncated to $it characters"))
+            report(problem(TRUNCATED, "Value of tag '$tagName' truncated to $it characters"))
         }
         return tag ?: previousTag
     }

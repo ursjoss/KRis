@@ -36,6 +36,7 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
     private var problems = mutableListOf<RisImportProblem>()
     private var previousTag: RisTag? = null
     private var lineNumber = 0
+    private var firstLineNumber: Int? = null
 
     /**
      * Accepts the next line. Returns the completed [RisImportResult] if the line ends a record, null otherwise.
@@ -44,6 +45,7 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
         lineNumber++
         val line = rawLine.removeSuffix("\r\n").removeSuffix("\n").removeSuffix("\r")
             .let { if (lineNumber == 1) it.removePrefix(BYTE_ORDER_MARK) else it }
+        if (line.isNotBlank() && firstLineNumber == null) firstLineNumber = lineNumber
         return when {
             line.isBlank() -> null
             END_OF_RECORD.matchesAt(line, 0) -> completeRecord()
@@ -54,7 +56,8 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
         }
     }
 
-    private fun completeRecord(): RisImportResult = RisImportResult(record, problems, 0, 0).also {
+    private fun completeRecord(): RisImportResult = RisImportResult(record, problems, firstLineNumber ?: lineNumber, lineNumber).also {
+        firstLineNumber = null
         record = RisRecord()
         problems = mutableListOf()
         previousTag = null

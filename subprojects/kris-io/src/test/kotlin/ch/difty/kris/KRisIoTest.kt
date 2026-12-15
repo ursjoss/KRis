@@ -44,6 +44,15 @@ internal class KRisIoTest {
         }
     }
 
+    @Test
+    internal fun whenClosingStreamWithProblems_readerIsClosed() {
+        val reader = mockk<Reader>(relaxed = true)
+
+        KRisIO.processToStreamWithProblems(reader).close()
+
+        verify { reader.close() }
+    }
+
     /** Delivers one complete record, then fails - proving that later lines are only read on demand. */
     private class FailingAfterFirstRecordReader : Reader() {
         private val delegate = StringReader("TY  - JOUR\nER  - \n")

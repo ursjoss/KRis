@@ -111,6 +111,19 @@ object KRisProcessingSpec : DescribeSpec({
         }
     }
 
+    describe("with invalid ris tag and long raw value") {
+        val longValue = "x".repeat(300)
+        val lines = listOf("XX  - $longValue")
+        val exception = shouldThrow<KRisException> { KRis.process(lines.asFlow()).toList() }
+
+        it("should abbreviate the raw value in the message to 100 characters") {
+            exception.message shouldBe "Unable to parse tag 'XX' in line 1: '${"x".repeat(100)}…'"
+        }
+        it("should provide the full raw value in the problem") {
+            exception.problem?.rawValue shouldBe longValue
+        }
+    }
+
     describe("with value exceeding max length") {
         val tooLong = "x".repeat(256)
         val lines = listOf(

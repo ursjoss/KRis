@@ -26,7 +26,7 @@ public data class RisImportProblem(
         INVALID_VALUE(Severity.ERROR),
 
         /** The value exceeds the maximum length of the tag and was truncated. */
-        TRUNCATED(Severity.ERROR),
+        TRUNCATED(Severity.WARNING),
     }
 
     /** The severity of a problem. */

@@ -25,13 +25,20 @@ public data class RisImportProblem(
         /** The value cannot be converted to the type of the tag, e.g. an unknown reference type in `TY`. */
         INVALID_VALUE(Severity.ERROR),
 
-        /** The value exceeds the maximum length of the tag and was truncated. */
+        /**
+         * The value exceeds the maximum length of the tag and was truncated.
+         * If a truncated value is continued on further lines, each continuation line is reported again,
+         * with the raw value being the already truncated value plus the continuation.
+         */
         TRUNCATED(Severity.WARNING),
 
         /** The line is neither a tag line nor a continuation of a preceding tag, e.g. a header line. */
         ORPHAN_LINE(Severity.ERROR),
 
-        /** The input ended without end of record tag (`ER`) for the last record. The record is delivered anyway. */
+        /**
+         * The record is not terminated by `ER`, either at the end of the input or because the next record (`TY`)
+         * starts. The record is delivered anyway.
+         */
         UNTERMINATED_RECORD(Severity.WARNING),
     }
 

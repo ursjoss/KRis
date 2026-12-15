@@ -206,7 +206,7 @@ The kind is suitable e.g. as key for translated messages.
 |`INVALID_VALUE` |`ERROR` |The field remains unset (e.g. an unknown reference type in `TY`).
 |`ORPHAN_LINE` |`ERROR` |The line is skipped (a non-tag line before the first tag of a record, e.g. a header).
 |`TRUNCATED` |`WARNING` |The value is truncated to the maximum length of the tag, the problem holds the full raw value.
-|`UNTERMINATED_RECORD` |`WARNING` |The last record lacks `ER`. It is delivered anyway.
+|`UNTERMINATED_RECORD` |`WARNING` |The record lacks `ER` (before the next `TY` or the end of the input). It is delivered anyway.
 |===
 
 Errors make the default import throw, warnings don't.
@@ -215,8 +215,10 @@ Errors make the default import throw, warnings don't.
   Closing the stream closes the underlying reader, so use the stream within `use { }`.
 * A line starting with a two character tag followed by `  -` (e.g. `TI  - `) is a tag line.
   Any other non-blank line continues the value of the preceding tag and is appended with a new line.
+  For list tags (e.g. `AU`, `KW`) it is appended to the last element, e.g. `"Smith,\nJ."`.
   Values containing new lines are thus exported and re-imported unchanged (empty lines within a value are not preserved).
-* A record ends with `ER  -`. Blank lines between records and a UTF-8 byte order mark at the start are ignored.
+* A record ends with `ER  -`. If `ER` is missing, the next `TY` line or the end of the input ends the record
+  (reported as `UNTERMINATED_RECORD`). Blank lines between records and a UTF-8 byte order mark at the start are ignored.
 * `RisRecord.tagValues()` returns the values of all tags that are set, in the order of `RisTag`, as read-only map.
 
 .Reading RIS records from File, reporting problems [kotlin]

@@ -29,6 +29,11 @@ internal const val TAG_SEPARATOR = "  - "
  * * processing lines of RIS files (Strings), converting them to [RisRecord]s
  * * building well formatted RIS files from [RisRecord]s.
  *
+ * When processing, a line starting with a two character tag followed by `  -` (e.g. `TI  - `) is a tag line.
+ * Any other non-blank line continues the value of the preceding tag and is appended with a new line.
+ * For list tags (e.g. `AU`, `KW`) it is appended to the last element, e.g. `"Smith,\nJ."`.
+ * A record ends with `ER  -` - or, if `ER` is missing, with the next `TY` line or the end of the input.
+ *
  * The [KRis] class works in non-blocking manner as default.
  * Extension functions provide blocking alternatives for ease of use both from Kotlin or Java.
  *

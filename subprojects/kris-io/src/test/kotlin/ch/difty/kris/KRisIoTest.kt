@@ -8,6 +8,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
+import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.Reader
 import java.io.StringReader
@@ -51,6 +52,40 @@ internal class KRisIoTest {
         KRisIO.processToStreamWithProblems(reader).close()
 
         verify { reader.close() }
+    }
+
+    @Test
+    internal fun whenProcessingWithProblems_readerIsClosed() {
+        val reader = CloseTrackingReader("TY  - JOUR\nER  - \n")
+
+        KRisIO.processWithProblems(reader)
+
+        reader.closed shouldBe true
+    }
+
+    @Test
+    internal fun whenProcessingWithProblemsFromInputStream_inputStreamIsClosed() {
+        val inputStream = CloseTrackingInputStream("TY  - JOUR\nER  - \n".toByteArray())
+
+        KRisIO.processWithProblems(inputStream)
+
+        inputStream.closed shouldBe true
+    }
+
+    private class CloseTrackingReader(content: String) : StringReader(content) {
+        var closed = false
+        override fun close() {
+            closed = true
+            super.close()
+        }
+    }
+
+    private class CloseTrackingInputStream(content: ByteArray) : ByteArrayInputStream(content) {
+        var closed = false
+        override fun close() {
+            closed = true
+            super.close()
+        }
     }
 
     /** Delivers one complete record, then fails - proving that later lines are only read on demand. */

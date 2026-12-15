@@ -35,6 +35,7 @@ internal object RisImport {
     internal fun processWithProblems(lines: Sequence<String>): Sequence<RisImportResult> = sequence {
         val assembler = RisRecordAssembler {}
         lines.forEach { line -> assembler.accept(line)?.let { yield(it) } }
+        assembler.finish()?.let { yield(it) }
     }
 
     /**
@@ -43,5 +44,6 @@ internal object RisImport {
     private fun parse(lineFlow: Flow<String>, handleError: (RisImportProblem) -> Unit): Flow<RisImportResult> = flow {
         val assembler = RisRecordAssembler(handleError)
         lineFlow.collect { line -> assembler.accept(line)?.let { emit(it) } }
+        assembler.finish()?.let { emit(it) }
     }
 }

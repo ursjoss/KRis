@@ -6,6 +6,7 @@ import ch.difty.kris.RisImportProblem.Kind.INVALID_VALUE
 import ch.difty.kris.RisImportProblem.Kind.ORPHAN_LINE
 import ch.difty.kris.RisImportProblem.Kind.TRUNCATED
 import ch.difty.kris.RisImportProblem.Kind.UNKNOWN_TAG
+import ch.difty.kris.RisImportProblem.Kind.UNTERMINATED_RECORD
 import ch.difty.kris.RisImportProblem.Severity.ERROR
 import ch.difty.kris.RisImportResult
 import ch.difty.kris.TAG_SEPARATOR
@@ -37,6 +38,7 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
     private var previousTag: RisTag? = null
     private var lineNumber = 0
     private var firstLineNumber: Int? = null
+    private var lastNonBlankLineNumber = 0
 
     /**
      * Accepts the next line. Returns the completed [RisImportResult] if the line ends a record, null otherwise.
@@ -45,7 +47,10 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
         lineNumber++
         val line = rawLine.removeSuffix("\r\n").removeSuffix("\n").removeSuffix("\r")
             .let { if (lineNumber == 1) it.removePrefix(BYTE_ORDER_MARK) else it }
-        if (line.isNotBlank() && firstLineNumber == null) firstLineNumber = lineNumber
+        if (line.isNotBlank()) {
+            if (firstLineNumber == null) firstLineNumber = lineNumber
+            lastNonBlankLineNumber = lineNumber
+        }
         return when {
             line.isBlank() -> null
             END_OF_RECORD.matchesAt(line, 0) -> completeRecord()
@@ -56,16 +61,25 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
         }
     }
 
-    private fun completeRecord(): RisImportResult =
-        RisImportResult(record, problems, firstLineNumber ?: lineNumber, lineNumber).also {
+    /**
+     * To be called at the end of the input. Returns the last record if it was not terminated by `ER`
+     * (reporting [UNTERMINATED_RECORD]), null otherwise.
+     */
+    fun finish(): RisImportResult? = firstLineNumber?.let {
+        report(UNTERMINATED_RECORD, RisTag.ER.name, "", "Record not terminated by ER", lastNonBlankLineNumber)
+        completeRecord(lastNonBlankLineNumber)
+    }
+
+    private fun completeRecord(lastLineNumber: Int = lineNumber): RisImportResult =
+        RisImportResult(record, problems, firstLineNumber ?: lastLineNumber, lastLineNumber).also {
             firstLineNumber = null
             record = RisRecord()
             problems = mutableListOf()
             previousTag = null
         }
 
-    private fun report(kind: Kind, tag: String, rawValue: String, reason: String) {
-        val problem = RisImportProblem(kind, lineNumber, tag, rawValue, "$reason in line $lineNumber")
+    private fun report(kind: Kind, tag: String, rawValue: String, reason: String, line: Int = lineNumber) {
+        val problem = RisImportProblem(kind, line, tag, rawValue, "$reason in line $line")
         if (problem.severity == ERROR) handleError(problem)
         problems += problem
     }

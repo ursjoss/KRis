@@ -21,6 +21,7 @@ private val START_INDEX_VALUE = TAG_LENGTH + TAG_SEPARATOR.length
 private const val BYTE_ORDER_MARK = "\uFEFF"
 private val END_OF_RECORD = Regex("ER  -( |$)")
 private val TAG_LINE = Regex("[A-Z][A-Z0-9]  -( |$)")
+private val TYPE_LINE = Regex("TY  -( |$)")
 
 /**
  * Assembles [RisImportResult]s from RIS lines, accepted one by one.
@@ -40,40 +41,44 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
     private var lineNumber = 0
     private var firstLineNumber: Int? = null
     private var lastNonBlankLineNumber = 0
+    private var hasTypeLine = false
 
     /**
-     * Accepts the next line. Returns the completed [RisImportResult] if the line ends a record, null otherwise.
+     * Accepts the next line. Returns the completed [RisImportResult] if the line ends a record
+     * (`ER`, or a `TY` line while the open record already has one), null otherwise.
      */
     fun accept(rawLine: String): RisImportResult? {
         lineNumber++
         val line = rawLine.removeSuffix("\r\n").removeSuffix("\n").removeSuffix("\r")
             .let { if (lineNumber == 1) it.removePrefix(BYTE_ORDER_MARK) else it }
-        if (line.isNotBlank()) {
-            if (firstLineNumber == null) firstLineNumber = lineNumber
-            lastNonBlankLineNumber = lineNumber
-        }
-        return when {
-            line.isBlank() -> null
-            END_OF_RECORD.matchesAt(line, 0) -> completeRecord()
-            else -> {
-                previousTag = if (TAG_LINE.matchesAt(line, 0)) fillTagLine(line) else fillContinuationLine(line)
-                null
-            }
-        }
+        return if (line.isBlank()) null else acceptNonBlank(line)
     }
 
     /**
      * To be called at the end of the input. Returns the last record if it was not terminated by `ER`
      * (reporting [UNTERMINATED_RECORD]), null otherwise.
      */
-    fun finish(): RisImportResult? = firstLineNumber?.let {
+    fun finish(): RisImportResult? = firstLineNumber?.let { completeUnterminatedRecord() }
+
+    private fun acceptNonBlank(line: String): RisImportResult? {
+        val unterminated = if (hasTypeLine && TYPE_LINE.matchesAt(line, 0)) completeUnterminatedRecord() else null
+        if (firstLineNumber == null) firstLineNumber = lineNumber
+        lastNonBlankLineNumber = lineNumber
+        if (END_OF_RECORD.matchesAt(line, 0)) return completeRecord()
+        previousTag = if (TAG_LINE.matchesAt(line, 0)) fillTagLine(line) else fillContinuationLine(line)
+        if (previousTag == RisTag.TY) hasTypeLine = true
+        return unterminated
+    }
+
+    private fun completeUnterminatedRecord(): RisImportResult {
         report(UNTERMINATED_RECORD, RisTag.ER.name, "", "Record not terminated by ER", lastNonBlankLineNumber)
-        completeRecord(lastNonBlankLineNumber)
+        return completeRecord(lastNonBlankLineNumber)
     }
 
     private fun completeRecord(lastLineNumber: Int = lineNumber): RisImportResult =
         RisImportResult(record, problems, firstLineNumber ?: lastLineNumber, lastLineNumber).also {
             firstLineNumber = null
+            hasTypeLine = false
             record = RisRecord()
             problems = mutableListOf()
             previousTag = null
@@ -126,11 +131,12 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
         }
     }
 
-    private fun invalidValueReason(tag: RisTag) = "Unable to parse value of tag '${tag.name}'"
+}
 
-    /** Returns the value converted to the type of the tag - or null if it cannot be converted. */
-    private fun RisTag.typeSafeValueFrom(rawValue: String): Any? = when (kClass) {
-        RisType::class -> RisType.entries.firstOrNull { it.name == rawValue }
-        else -> rawValue.truncatedTo(maxLength)
-    }
+private fun invalidValueReason(tag: RisTag) = "Unable to parse value of tag '${tag.name}'"
+
+/** Returns the value converted to the type of the tag - or null if it cannot be converted. */
+private fun RisTag.typeSafeValueFrom(rawValue: String): Any? = when (kClass) {
+    RisType::class -> RisType.entries.firstOrNull { it.name == rawValue }
+    else -> rawValue.truncatedTo(maxLength)
 }

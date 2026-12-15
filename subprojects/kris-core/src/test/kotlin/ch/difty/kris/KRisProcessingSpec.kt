@@ -111,6 +111,22 @@ object KRisProcessingSpec : DescribeSpec({
         }
     }
 
+    describe("with whitespace-only line") {
+        val lines = listOf("TY  - JOUR", "          ", "ER  - ")
+
+        it("should treat it as empty line") {
+            runBlocking { KRis.process(lines.asFlow()).toList() }.first().type shouldBe RisType.JOUR
+        }
+    }
+
+    describe("with UTF-8 byte order mark at the start of the first line") {
+        val lines = listOf("﻿TY  - JOUR", "ER  - ")
+
+        it("should ignore the byte order mark") {
+            runBlocking { KRis.process(lines.asFlow()).toList() }.first().type shouldBe RisType.JOUR
+        }
+    }
+
     describe("with invalid ris tag and long raw value") {
         val longValue = "x".repeat(300)
         val lines = listOf("XX  - $longValue")

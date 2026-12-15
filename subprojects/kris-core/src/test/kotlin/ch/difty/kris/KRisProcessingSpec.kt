@@ -1,5 +1,8 @@
 package ch.difty.kris
 
+import ch.difty.kris.RisImportProblem.Kind.INVALID_VALUE
+import ch.difty.kris.RisImportProblem.Kind.TRUNCATED
+import ch.difty.kris.RisImportProblem.Kind.UNKNOWN_TAG
 import ch.difty.kris.domain.RisType
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
@@ -128,7 +131,7 @@ object KRisProcessingSpec : DescribeSpec({
             it("should still parse the other tags") { results.first().record.title shouldBe "title" }
             it("should report the problem with the raw value") {
                 results.first().problems shouldBe listOf(
-                    RisImportProblem(1, "TY", "FOO", "Unable to parse value of tag 'TY' in line 1: 'TY  - FOO'")
+                    RisImportProblem(INVALID_VALUE, 1, "TY", "FOO", "Unable to parse value of tag 'TY' in line 1: 'TY  - FOO'")
                 )
             }
         }
@@ -149,7 +152,7 @@ object KRisProcessingSpec : DescribeSpec({
             }
             it("should report the problem with the raw value") {
                 results.first().problems shouldBe listOf(
-                    RisImportProblem(2, "XX", "foo", "Unable to parse tag 'XX' in line 2: 'XX  - foo'")
+                    RisImportProblem(UNKNOWN_TAG, 2, "XX", "foo", "Unable to parse tag 'XX' in line 2: 'XX  - foo'")
                 )
             }
         }
@@ -169,7 +172,7 @@ object KRisProcessingSpec : DescribeSpec({
             it("should report the problem with the full raw value") {
                 results.first().problems shouldBe listOf(
                     RisImportProblem(
-                        2, "JO", tooLong,
+                        TRUNCATED, 2, "JO", tooLong,
                         "Value of tag 'JO' truncated to 255 characters in line 2: 'JO  - $tooLong'"
                     )
                 )

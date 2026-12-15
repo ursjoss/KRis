@@ -19,6 +19,10 @@ import kotlinx.coroutines.rx2.asObservable
  */
 public class KRisException(message: String, public val problem: RisImportProblem?) : Throwable(message) {
     public constructor(message: String) : this(message, null)
+
+    private companion object {
+        private const val serialVersionUID: Long = 1L
+    }
 }
 
 internal const val TAG_SEPARATOR = "  - "

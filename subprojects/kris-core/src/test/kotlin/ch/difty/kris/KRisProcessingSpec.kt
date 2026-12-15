@@ -17,6 +17,9 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 
+/** UTF-8 byte order mark (BOM), an invisible character some exporters put at the start of a file. */
+private const val BYTE_ORDER_MARK = "\uFEFF"
+
 @Suppress("SpellCheckingInspection", "S1192")
 object KRisProcessingSpec : DescribeSpec({
 
@@ -123,7 +126,7 @@ object KRisProcessingSpec : DescribeSpec({
     }
 
     describe("with UTF-8 byte order mark at the start of the first line") {
-        val lines = listOf("﻿TY  - JOUR", "ER  - ")
+        val lines = listOf("${BYTE_ORDER_MARK}TY  - JOUR", "ER  - ")
 
         it("should ignore the byte order mark") {
             runBlocking { KRis.process(lines.asFlow()).toList() }.first().type shouldBe RisType.JOUR

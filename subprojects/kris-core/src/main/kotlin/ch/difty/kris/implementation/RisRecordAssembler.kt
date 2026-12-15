@@ -17,7 +17,8 @@ import ch.difty.kris.truncatedTo
 
 private val TAG_LENGTH = RisTag.ER.name.length
 private val START_INDEX_VALUE = TAG_LENGTH + TAG_SEPARATOR.length
-private const val BYTE_ORDER_MARK = "﻿"
+/** UTF-8 byte order mark (BOM), an invisible character some exporters put at the start of a file. */
+private const val BYTE_ORDER_MARK = "\uFEFF"
 private val END_OF_RECORD = Regex("ER  -( |$)")
 private val TAG_LINE = Regex("[A-Z][A-Z0-9]  -( |$)")
 

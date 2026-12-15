@@ -85,10 +85,10 @@ object KRisProcessingSpec : DescribeSpec({
             "ER  - "
         )
 
-        it("should throw with line number, tag and raw line in message") {
+        it("should throw with line number, tag and raw value in message") {
             shouldThrow<KRisException> {
                 KRis.process(lines.asFlow()).toList()
-            }.message shouldBe "Unable to parse tag 'XX' in line 3: 'XX  - foo'"
+            }.message shouldBe "Unable to parse tag 'XX' in line 3: 'foo'"
         }
     }
 
@@ -98,10 +98,10 @@ object KRisProcessingSpec : DescribeSpec({
             "ER  - "
         )
 
-        it("should throw KRisException with line number, tag and raw line in message") {
+        it("should throw KRisException with line number, tag and raw value in message") {
             shouldThrow<KRisException> {
                 KRis.process(lines.asFlow()).toList()
-            }.message shouldBe "Unable to parse value of tag 'TY' in line 1: 'TY  - FOO'"
+            }.message shouldBe "Unable to parse value of tag 'TY' in line 1: 'FOO'"
         }
     }
 
@@ -133,7 +133,7 @@ object KRisProcessingSpec : DescribeSpec({
             it("should still parse the other tags") { results.first().record.title shouldBe "title" }
             it("should report the problem with the raw value") {
                 results.first().problems shouldBe listOf(
-                    RisImportProblem(INVALID_VALUE, 1, "TY", "FOO", "Unable to parse value of tag 'TY' in line 1: 'TY  - FOO'")
+                    RisImportProblem(INVALID_VALUE, 1, "TY", "FOO", "Unable to parse value of tag 'TY' in line 1")
                 )
             }
         }
@@ -154,7 +154,7 @@ object KRisProcessingSpec : DescribeSpec({
             }
             it("should report the problem with the raw value") {
                 results.first().problems shouldBe listOf(
-                    RisImportProblem(UNKNOWN_TAG, 2, "XX", "foo", "Unable to parse tag 'XX' in line 2: 'XX  - foo'")
+                    RisImportProblem(UNKNOWN_TAG, 2, "XX", "foo", "Unable to parse tag 'XX' in line 2")
                 )
             }
         }
@@ -175,7 +175,7 @@ object KRisProcessingSpec : DescribeSpec({
                 results.first().problems shouldBe listOf(
                     RisImportProblem(
                         TRUNCATED, 2, "JO", tooLong,
-                        "Value of tag 'JO' truncated to 255 characters in line 2: 'JO  - $tooLong'"
+                        "Value of tag 'JO' truncated to 255 characters in line 2"
                     )
                 )
             }

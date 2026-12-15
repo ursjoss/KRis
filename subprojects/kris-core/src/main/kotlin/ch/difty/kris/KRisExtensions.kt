@@ -4,6 +4,7 @@ package ch.difty.kris
 
 import ch.difty.kris.domain.RisRecord
 import ch.difty.kris.domain.RisTag
+import ch.difty.kris.implementation.RisImport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
@@ -52,12 +53,10 @@ public fun Sequence<String>.toRisRecords(scope: CoroutineScope = GlobalScope): S
 
 /**
  * Converts a sequence of Strings (representing lines in a RIS file) (as receiver) into a sequence of
- * [RisImportResult]s in a blocking manner. Does not throw on unknown tags or unparsable values
- * but reports them as [RisImportProblem]s.
+ * [RisImportResult]s. The lines are consumed lazily, i.e. only as far as needed for the next result.
+ * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
  */
-@OptIn(DelicateCoroutinesApi::class)
-public fun Sequence<String>.toRisImportResults(scope: CoroutineScope = GlobalScope): Sequence<RisImportResult> =
-    mapSequence(KRis::processWithProblems, scope)
+public fun Sequence<String>.toRisImportResults(): Sequence<RisImportResult> = RisImport.processWithProblems(this)
 //endregion
 
 //region:export - RisRecords -> RISFile lines

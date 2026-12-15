@@ -24,6 +24,15 @@ internal object RisImport {
     internal fun processWithProblems(lineFlow: Flow<String>): Flow<RisImportResult> = parse(lineFlow) {}
 
     /**
+     * Converts a sequence of [String]s, conforming to the RIS format into a sequence of [RisImportResult]s,
+     * reporting the problems encountered instead of throwing. The lines are consumed lazily.
+     */
+    internal fun processWithProblems(lines: Sequence<String>): Sequence<RisImportResult> = sequence {
+        val assembler = RisRecordAssembler {}
+        lines.forEach { line -> assembler.accept(line)?.let { yield(it) } }
+    }
+
+    /**
      * Parses the lines into [RisImportResult]s, delegating every error encountered to [handleError] (strategy).
      */
     private fun parse(lineFlow: Flow<String>, handleError: (RisImportProblem) -> Unit): Flow<RisImportResult> = flow {

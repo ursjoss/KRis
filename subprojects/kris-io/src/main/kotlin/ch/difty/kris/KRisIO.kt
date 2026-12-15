@@ -22,6 +22,7 @@ import java.io.OutputStreamWriter
 import java.io.Reader
 import java.io.Writer
 import java.util.stream.Stream
+import kotlin.streams.asStream
 
 /**
  * Convenience methods offering to directly work with IO methods.
@@ -185,54 +186,50 @@ public object KRisIO {
     /**
      * Converts the RISFile lines provided by the reader into a stream of [RisImportResult]s.
      * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
-     * May throw an [IOException] if the reader fails to deliver lines.
+     *
+     * The stream is lazy: lines are read only as far as needed for the next result.
+     * Failures of the reader surface as [java.io.UncheckedIOException] while consuming the stream.
+     * Closing the stream closes the reader - consider using try-with-resources (Java) or `use` (Kotlin).
      */
     @JvmStatic
-    @JvmOverloads
-    @Throws(IOException::class)
-    public fun processToStreamWithProblems(
-        reader: Reader,
-        dispatchers: DispatcherProvider = DefaultDispatcherProvider,
-    ): Stream<RisImportResult> = processWithProblems(reader, dispatchers).stream()
+    public fun processToStreamWithProblems(reader: Reader): Stream<RisImportResult> {
+        val bufferedReader = reader.buffered()
+        return bufferedReader.lines().iterator().asSequence()
+            .toRisImportResults()
+            .asStream()
+            .onClose { bufferedReader.close() }
+    }
 
     /**
      * Converts the RISFile lines in the provided [File] into a stream of [RisImportResult]s.
      * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
-     * May throw an [IOException] if the file cannot be read successfully.
+     * May throw an [IOException] if the file cannot be opened. See [processToStreamWithProblems] (Reader)
+     * regarding laziness and closing.
      */
     @JvmStatic
-    @JvmOverloads
     @Throws(IOException::class)
-    public fun processToStreamWithProblems(
-        file: File,
-        dispatchers: DispatcherProvider = DefaultDispatcherProvider,
-    ): Stream<RisImportResult> = processToStreamWithProblems(file.bufferedReader(), dispatchers)
+    public fun processToStreamWithProblems(file: File): Stream<RisImportResult> =
+        processToStreamWithProblems(file.bufferedReader())
 
     /**
      * Converts the RISFile lines from the file with the provided path into a stream of [RisImportResult]s.
      * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
-     * May throw an [IOException] if the file cannot be read successfully.
+     * May throw an [IOException] if the file cannot be opened. See [processToStreamWithProblems] (Reader)
+     * regarding laziness and closing.
      */
     @JvmStatic
-    @JvmOverloads
     @Throws(IOException::class)
-    public fun processToStreamWithProblems(
-        filePath: String,
-        dispatchers: DispatcherProvider = DefaultDispatcherProvider,
-    ): Stream<RisImportResult> = processToStreamWithProblems(File(filePath).bufferedReader(), dispatchers)
+    public fun processToStreamWithProblems(filePath: String): Stream<RisImportResult> =
+        processToStreamWithProblems(File(filePath).bufferedReader())
 
     /**
      * Converts the RISFile lines provided by the [InputStream] into a stream of [RisImportResult]s.
      * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
-     * May throw an [IOException] if the stream cannot be read successfully.
+     * See [processToStreamWithProblems] (Reader) regarding laziness and closing.
      */
     @JvmStatic
-    @JvmOverloads
-    @Throws(IOException::class)
-    public fun processToStreamWithProblems(
-        inputStream: InputStream,
-        dispatchers: DispatcherProvider = DefaultDispatcherProvider,
-    ): Stream<RisImportResult> = processToStreamWithProblems(inputStream.bufferedReader(), dispatchers)
+    public fun processToStreamWithProblems(inputStream: InputStream): Stream<RisImportResult> =
+        processToStreamWithProblems(inputStream.bufferedReader())
 
     //endregion
 

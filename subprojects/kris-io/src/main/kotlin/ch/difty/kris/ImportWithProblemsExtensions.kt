@@ -45,35 +45,35 @@ public fun InputStream.processWithProblems(dispatchers: DispatcherProvider = Def
 /**
  * Converts the RISFile lines provided by the [Reader] as receiver into a stream of [RisImportResult]s.
  * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
- * May throw an [IOException] if the reader fails to deliver lines.
+ * Failures of the reader surface as [java.io.UncheckedIOException] while consuming the stream.
+ * The stream is lazy and closing it closes the underlying reader, see [KRisIO.processToStreamWithProblems].
  */
-@JvmOverloads
-public fun Reader.processToStreamWithProblems(dispatchers: DispatcherProvider = DefaultDispatcherProvider): Stream<RisImportResult> =
-    KRisIO.processToStreamWithProblems(this, dispatchers)
+public fun Reader.processToStreamWithProblems(): Stream<RisImportResult> =
+    KRisIO.processToStreamWithProblems(this)
 
 /**
  * Converts the RISFile lines in the [File] provided as receiver into a stream of [RisImportResult]s.
  * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
  * May throw an [IOException] if the file cannot be read successfully.
+ * The stream is lazy and closing it closes the underlying reader, see [KRisIO.processToStreamWithProblems].
  */
-@JvmOverloads
-public fun File.processToStreamWithProblems(dispatchers: DispatcherProvider = DefaultDispatcherProvider): Stream<RisImportResult> =
-    KRisIO.processToStreamWithProblems(this, dispatchers)
+public fun File.processToStreamWithProblems(): Stream<RisImportResult> =
+    KRisIO.processToStreamWithProblems(this)
 
 /**
  * Converts the RISFile lines from the file with the path provided as receiver into a stream of [RisImportResult]s.
  * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
  * May throw an [IOException] if the file cannot be read successfully.
+ * The stream is lazy and closing it closes the underlying reader, see [KRisIO.processToStreamWithProblems].
  */
-@JvmOverloads
-public fun String.processToStreamWithProblems(dispatchers: DispatcherProvider = DefaultDispatcherProvider): Stream<RisImportResult> =
-    KRisIO.processToStreamWithProblems(this, dispatchers)
+public fun String.processToStreamWithProblems(): Stream<RisImportResult> =
+    KRisIO.processToStreamWithProblems(this)
 
 /**
  * Converts the RISFile lines provided by the [InputStream] as receiver into a stream of [RisImportResult]s.
  * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
  * May throw an [IOException] if the stream cannot be read successfully.
+ * The stream is lazy and closing it closes the underlying reader, see [KRisIO.processToStreamWithProblems].
  */
-@JvmOverloads
-public fun InputStream.processToStreamWithProblems(dispatchers: DispatcherProvider = DefaultDispatcherProvider): Stream<RisImportResult> =
-    KRisIO.processToStreamWithProblems(this, dispatchers)
+public fun InputStream.processToStreamWithProblems(): Stream<RisImportResult> =
+    KRisIO.processToStreamWithProblems(this)

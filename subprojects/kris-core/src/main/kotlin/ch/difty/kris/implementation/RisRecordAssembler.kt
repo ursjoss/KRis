@@ -16,6 +16,7 @@ import ch.difty.kris.truncatedTo
 private val TAG_LENGTH = RisTag.ER.name.length
 private val START_INDEX_VALUE = TAG_LENGTH + TAG_SEPARATOR.length
 private const val BYTE_ORDER_MARK = "\uFEFF"
+private val END_OF_RECORD = Regex("ER  -( |$)")
 
 /**
  * Assembles [RisImportResult]s from RIS lines, accepted one by one.
@@ -47,7 +48,7 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
         }
     }
 
-    private fun String.isEndOfRecord() = startsWith(RisTag.ER.name)
+    private fun String.isEndOfRecord() = END_OF_RECORD.matchesAt(this, 0)
 
     private fun completeRecord(): RisImportResult = RisImportResult(record, problems).also {
         record = RisRecord()

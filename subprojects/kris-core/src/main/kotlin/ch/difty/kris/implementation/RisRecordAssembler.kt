@@ -1,6 +1,10 @@
 package ch.difty.kris.implementation
 
 import ch.difty.kris.RisImportProblem
+import ch.difty.kris.RisImportProblem.Kind
+import ch.difty.kris.RisImportProblem.Kind.INVALID_VALUE
+import ch.difty.kris.RisImportProblem.Kind.TRUNCATED
+import ch.difty.kris.RisImportProblem.Kind.UNKNOWN_TAG
 import ch.difty.kris.RisImportResult
 import ch.difty.kris.TAG_SEPARATOR
 import ch.difty.kris.domain.RisRecord
@@ -68,17 +72,17 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
 
         val tagName = line.substring(0, TAG_LENGTH)
         val rawValue = line.substring(START_INDEX_VALUE).trim()
-        fun problem(reason: String) =
-            RisImportProblem(RisImportProblem.Kind.UNKNOWN_TAG, lineNumber, tagName, rawValue, "$reason in line $lineNumber: '$line'")
+        fun problem(kind: Kind, reason: String) =
+            RisImportProblem(kind, lineNumber, tagName, rawValue, "$reason in line $lineNumber: '$line'")
 
         val tag = RisTag.fromName(tagName) ?: RisTag.AB.takeIf { previousTag == RisTag.AB }
         if (tag == null)
-            onError(problem("Unable to parse tag '$tagName'"))
+            onError(problem(UNKNOWN_TAG, "Unable to parse tag '$tagName'"))
         else
             tag.typeSafeValueFrom(rawValue)?.let { tag.setInto(this, it) }
-                ?: onError(problem("Unable to parse value of tag '$tagName'"))
+                ?: onError(problem(INVALID_VALUE, "Unable to parse value of tag '$tagName'"))
         tag?.maxLength?.takeIf { rawValue.length > it }?.let {
-            onWarning(problem("Value of tag '$tagName' truncated to $it characters"))
+            onWarning(problem(TRUNCATED, "Value of tag '$tagName' truncated to $it characters"))
         }
         return tag ?: previousTag
     }

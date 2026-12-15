@@ -3,10 +3,13 @@ package ch.difty.kris.implementation
 import ch.difty.kris.KRisException
 import ch.difty.kris.RisImportProblem
 import ch.difty.kris.RisImportResult
+import ch.difty.kris.abbreviatedTo
 import ch.difty.kris.domain.RisRecord
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+
+private const val MAX_RAW_VALUE_LENGTH_IN_MESSAGE = 100
 
 internal object RisImport {
 
@@ -15,7 +18,9 @@ internal object RisImport {
      * Throws a [KRisException] on the first problem encountered.
      */
     internal fun process(lineFlow: Flow<String>): Flow<RisRecord> =
-        parse(lineFlow) { problem -> throw KRisException("${problem.message}: '${problem.rawValue}'", problem) }.map { it.record }
+        parse(lineFlow) { problem ->
+            throw KRisException("${problem.message}: '${problem.rawValue.abbreviatedTo(MAX_RAW_VALUE_LENGTH_IN_MESSAGE)}'", problem)
+        }.map { it.record }
 
     /**
      * Converts a flow of [String]s, conforming to the RIS format into a flow of [RisImportResult]s,

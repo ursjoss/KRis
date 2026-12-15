@@ -30,6 +30,9 @@ public data class RisImportProblem(
 
         /** The line is neither a tag line nor a continuation of a preceding tag, e.g. a header line. */
         ORPHAN_LINE(Severity.ERROR),
+
+        /** The input ended without end of record tag (`ER`) for the last record. The record is delivered anyway. */
+        UNTERMINATED_RECORD(Severity.WARNING),
     }
 
     /** The severity of a problem. */

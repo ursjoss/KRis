@@ -67,6 +67,7 @@ public final class ch/difty/kris/RisImportProblem$Kind : java/lang/Enum {
 	public static final field ORPHAN_LINE Lch/difty/kris/RisImportProblem$Kind;
 	public static final field TRUNCATED Lch/difty/kris/RisImportProblem$Kind;
 	public static final field UNKNOWN_TAG Lch/difty/kris/RisImportProblem$Kind;
+	public static final field UNTERMINATED_RECORD Lch/difty/kris/RisImportProblem$Kind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public final fun getSeverity ()Lch/difty/kris/RisImportProblem$Severity;
 	public static fun valueOf (Ljava/lang/String;)Lch/difty/kris/RisImportProblem$Kind;

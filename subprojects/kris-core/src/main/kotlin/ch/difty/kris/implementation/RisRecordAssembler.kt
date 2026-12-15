@@ -54,7 +54,7 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
         }
     }
 
-    private fun completeRecord(): RisImportResult = RisImportResult(record, problems).also {
+    private fun completeRecord(): RisImportResult = RisImportResult(record, problems, 0, 0).also {
         record = RisRecord()
         problems = mutableListOf()
         previousTag = null

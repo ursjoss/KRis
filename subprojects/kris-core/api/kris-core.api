@@ -82,12 +82,16 @@ public final class ch/difty/kris/RisImportProblem$Severity : java/lang/Enum {
 }
 
 public final class ch/difty/kris/RisImportResult {
-	public fun <init> (Lch/difty/kris/domain/RisRecord;Ljava/util/List;)V
+	public fun <init> (Lch/difty/kris/domain/RisRecord;Ljava/util/List;II)V
 	public final fun component1 ()Lch/difty/kris/domain/RisRecord;
 	public final fun component2 ()Ljava/util/List;
-	public final fun copy (Lch/difty/kris/domain/RisRecord;Ljava/util/List;)Lch/difty/kris/RisImportResult;
-	public static synthetic fun copy$default (Lch/difty/kris/RisImportResult;Lch/difty/kris/domain/RisRecord;Ljava/util/List;ILjava/lang/Object;)Lch/difty/kris/RisImportResult;
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (Lch/difty/kris/domain/RisRecord;Ljava/util/List;II)Lch/difty/kris/RisImportResult;
+	public static synthetic fun copy$default (Lch/difty/kris/RisImportResult;Lch/difty/kris/domain/RisRecord;Ljava/util/List;IIILjava/lang/Object;)Lch/difty/kris/RisImportResult;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFirstLineNumber ()I
+	public final fun getLastLineNumber ()I
 	public final fun getProblems ()Ljava/util/List;
 	public final fun getRecord ()Lch/difty/kris/domain/RisRecord;
 	public fun hashCode ()I

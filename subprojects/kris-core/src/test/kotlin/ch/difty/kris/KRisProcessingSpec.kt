@@ -103,6 +103,12 @@ object KRisProcessingSpec : DescribeSpec({
                 KRis.process(lines.asFlow()).toList()
             }.message shouldBe "Unable to parse value of tag 'TY' in line 1: 'FOO'"
         }
+
+        it("should throw KRisException providing the problem") {
+            shouldThrow<KRisException> {
+                KRis.process(lines.asFlow()).toList()
+            }.problem shouldBe RisImportProblem(INVALID_VALUE, 1, "TY", "FOO", "Unable to parse value of tag 'TY' in line 1")
+        }
     }
 
     describe("with value exceeding max length") {

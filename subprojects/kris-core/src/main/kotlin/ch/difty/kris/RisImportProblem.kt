@@ -14,15 +14,27 @@ public data class RisImportProblem(
     val message: String,
 ) {
 
-    /** The kind of problem encountered while importing. */
-    public enum class Kind {
+    /** The severity of the problem, derived from its [kind]. */
+    val severity: Severity get() = kind.severity
+
+    /** The kind of problem encountered while importing, with its [severity]. */
+    public enum class Kind(public val severity: Severity) {
         /** The line starts with a tag unknown to KRis. */
-        UNKNOWN_TAG,
+        UNKNOWN_TAG(Severity.ERROR),
 
         /** The value cannot be converted to the type of the tag, e.g. an unknown reference type in `TY`. */
-        INVALID_VALUE,
+        INVALID_VALUE(Severity.ERROR),
 
         /** The value exceeds the maximum length of the tag and was truncated. */
-        TRUNCATED,
+        TRUNCATED(Severity.ERROR),
+    }
+
+    /** The severity of a problem. */
+    public enum class Severity {
+        /** The line could not be imported. The strict import throws a [KRisException]. */
+        ERROR,
+
+        /** The line was imported with a deviation, e.g. truncated. The strict import continues silently. */
+        WARNING,
     }
 }

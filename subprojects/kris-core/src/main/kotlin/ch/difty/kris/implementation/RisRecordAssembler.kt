@@ -15,6 +15,7 @@ import ch.difty.kris.truncatedTo
 
 private val TAG_LENGTH = RisTag.ER.name.length
 private val START_INDEX_VALUE = TAG_LENGTH + TAG_SEPARATOR.length
+private const val BYTE_ORDER_MARK = "\uFEFF"
 
 /**
  * Assembles [RisImportResult]s from RIS lines, accepted one by one.
@@ -35,8 +36,9 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
     fun accept(rawLine: String): RisImportResult? {
         lineNumber++
         val line = rawLine.removeSuffix("\r\n").removeSuffix("\n").removeSuffix("\r")
+            .let { if (lineNumber == 1) it.removePrefix(BYTE_ORDER_MARK) else it }
         return when {
-            line.isEmpty() -> null
+            line.isBlank() -> null
             line.isEndOfRecord() -> completeRecord()
             else -> {
                 previousTag = record.fillFrom(line)

@@ -70,7 +70,7 @@ internal class RisRecordAssembler(private val handleError: (RisImportProblem) ->
         val tagName = line.substring(0, TAG_LENGTH)
         val rawValue = line.substring(START_INDEX_VALUE).trim()
         fun problem(kind: Kind, reason: String) =
-            RisImportProblem(kind, lineNumber, tagName, rawValue, "$reason in line $lineNumber: '$line'")
+            RisImportProblem(kind, lineNumber, tagName, rawValue, "$reason in line $lineNumber")
 
         val tag = RisTag.fromName(tagName) ?: RisTag.AB.takeIf { previousTag == RisTag.AB }
         if (tag == null)

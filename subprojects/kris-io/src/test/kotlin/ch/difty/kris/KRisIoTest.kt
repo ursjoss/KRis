@@ -2,11 +2,15 @@ package ch.difty.kris
 
 import ch.difty.kris.domain.RisRecord
 import ch.difty.kris.domain.RisType
+import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
+import java.io.IOException
+import java.io.Reader
+import java.io.StringReader
 import java.io.Writer
 
 internal class KRisIoTest {
@@ -31,5 +35,22 @@ internal class KRisIoTest {
         verify { writer.write("AU  - No Dr.\n") }
         verify { writer.write("PY  - 1962\n") }
         verify { writer.write("ER  - \n") }
+    }
+
+    @Test
+    internal fun givenReaderFailingAfterFirstRecord_whenStreamingWithProblems_firstRecordIsAvailable() {
+        KRisIO.processToStreamWithProblems(FailingAfterFirstRecordReader()).use { stream ->
+            stream.findFirst().get().record.type shouldBe RisType.JOUR
+        }
+    }
+
+    /** Delivers one complete record, then fails - proving that later lines are only read on demand. */
+    private class FailingAfterFirstRecordReader : Reader() {
+        private val delegate = StringReader("TY  - JOUR\nER  - \n")
+
+        override fun read(cbuf: CharArray, off: Int, len: Int): Int =
+            delegate.read(cbuf, off, len).takeIf { it != -1 } ?: throw IOException("read beyond first record")
+
+        override fun close() = delegate.close()
     }
 }

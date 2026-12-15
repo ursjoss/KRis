@@ -4,6 +4,7 @@ import ch.difty.kris.RisImportProblem.Kind.INVALID_VALUE
 import ch.difty.kris.RisImportProblem.Kind.ORPHAN_LINE
 import ch.difty.kris.RisImportProblem.Kind.TRUNCATED
 import ch.difty.kris.RisImportProblem.Kind.UNKNOWN_TAG
+import ch.difty.kris.RisImportProblem.Kind.UNTERMINATED_RECORD
 import ch.difty.kris.RisImportProblem.Severity.ERROR
 import ch.difty.kris.RisImportProblem.Severity.WARNING
 import ch.difty.kris.domain.RisRecord
@@ -333,6 +334,30 @@ object KRisProcessingSpec : DescribeSpec({
             results.forEach { r ->
                 r.problems.forEach { p -> (p.lineNumber in r.firstLineNumber..r.lastLineNumber) shouldBe true }
             }
+        }
+    }
+
+    describe("with last record not terminated by ER") {
+        val lines = listOf("TY  - JOUR", "ER  - ", "", "TY  - BOOK", "TI  - title", "", "")
+
+        it("should deliver the record with a warning when reporting problems") {
+            val last = runBlocking { KRis.processWithProblems(lines.asFlow()).toList() }.last()
+            last.record.title shouldBe "title"
+            last.firstLineNumber..last.lastLineNumber shouldBe 4..5
+            last.problems shouldBe listOf(
+                RisImportProblem(UNTERMINATED_RECORD, 5, "ER", "", "Record not terminated by ER in line 5")
+            )
+        }
+        it("should deliver the record from a sequence") {
+            lines.asSequence().toRisImportResults().last().problems.map { p -> p.kind } shouldBe
+                listOf(UNTERMINATED_RECORD)
+        }
+        it("should deliver the record silently in strict mode") {
+            runBlocking { KRis.process(lines.asFlow()).toList() }.map { it.type } shouldBe
+                listOf(RisType.JOUR, RisType.BOOK)
+        }
+        it("should not deliver an additional record for trailing empty lines") {
+            runBlocking { KRis.process(listOf("TY  - JOUR", "ER  - ", "", " ").asFlow()).toList() } shouldHaveSize 1
         }
     }
 

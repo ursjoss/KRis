@@ -28,5 +28,9 @@ object KRisExceptionSerializationSpec : DescribeSpec({
         it("should declare an explicit serialVersionUID for RisImportProblem") {
             ObjectStreamClass.lookup(RisImportProblem::class.java).serialVersionUID shouldBe 1L
         }
+
+        it("should declare an explicit serialVersionUID for KRisException") {
+            ObjectStreamClass.lookup(KRisException::class.java).serialVersionUID shouldBe 1L
+        }
     }
 })

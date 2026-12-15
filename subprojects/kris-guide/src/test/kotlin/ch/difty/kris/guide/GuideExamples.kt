@@ -208,11 +208,11 @@ fun processWithProblems() {
     // tag::processWithProblems[]
     val results = File("import.ris").processWithProblems()
 
-    results.forEach { (record, problems) ->
+    results.forEach { (record, problems, firstLineNumber, lastLineNumber) ->
+        println("${record.title} (lines $firstLineNumber-$lastLineNumber)")
         problems.forEach { problem ->
-            println("${problem.message} - raw value: ${problem.rawValue}")
+            println("  ${problem.severity} ${problem.kind} in line ${problem.lineNumber}: ${problem.rawValue}")
         }
-        println(record.title)
     }
     // end::processWithProblems[]
 }

@@ -216,10 +216,12 @@ public class GuideExamples {
         final List<RisImportResult> results = KRisIO.processWithProblems("import.ris");
 
         for (final RisImportResult result : results) {
+            System.out.println(result.getRecord().getTitle()
+                + " (lines " + result.getFirstLineNumber() + "-" + result.getLastLineNumber() + ")");
             for (final RisImportProblem problem : result.getProblems()) {
-                System.out.println(problem.getMessage() + " - raw value: " + problem.getRawValue());
+                System.out.println("  " + problem.getSeverity() + " " + problem.getKind()
+                    + " in line " + problem.getLineNumber() + ": " + problem.getRawValue());
             }
-            System.out.println(result.getRecord().getTitle());
         }
         // end::processWithProblems[]
     }

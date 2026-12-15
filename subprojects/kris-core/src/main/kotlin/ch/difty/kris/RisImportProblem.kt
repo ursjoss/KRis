@@ -1,10 +1,14 @@
 package ch.difty.kris
 
+import java.io.Serializable
+
 /**
  * A problem encountered while importing a RIS line, e.g. an unknown tag or a value that could not be converted.
  * Provides the [kind] of problem (suitable e.g. as key for translated messages), the [lineNumber]
  * (1-based, empty lines included), the [tag] as found in the line, the untyped [rawValue]
  * and a human-readable (english) [message].
+ *
+ * Serializable, so that a [KRisException] carrying a problem can be serialized as well.
  */
 public data class RisImportProblem(
     val kind: Kind,
@@ -12,7 +16,7 @@ public data class RisImportProblem(
     val tag: String,
     val rawValue: String,
     val message: String,
-) {
+) : Serializable {
 
     /** The severity of the problem, derived from its [kind]. */
     val severity: Severity get() = kind.severity
@@ -49,5 +53,9 @@ public data class RisImportProblem(
 
         /** The line was imported with a deviation, e.g. truncated. The strict import continues silently. */
         WARNING,
+    }
+
+    private companion object {
+        private const val serialVersionUID: Long = 1L
     }
 }

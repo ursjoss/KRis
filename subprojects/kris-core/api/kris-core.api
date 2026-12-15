@@ -42,7 +42,7 @@ public final class ch/difty/kris/KRisExtensionsKt {
 	public static synthetic fun toRisRecords$default (Lkotlin/sequences/Sequence;Lkotlinx/coroutines/CoroutineScope;ILjava/lang/Object;)Lkotlin/sequences/Sequence;
 }
 
-public final class ch/difty/kris/RisImportProblem {
+public final class ch/difty/kris/RisImportProblem : java/io/Serializable {
 	public fun <init> (Lch/difty/kris/RisImportProblem$Kind;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public final fun component1 ()Lch/difty/kris/RisImportProblem$Kind;
 	public final fun component2 ()I

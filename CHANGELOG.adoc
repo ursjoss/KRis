@@ -74,6 +74,7 @@ The format is based on https://keepachangelog.com/en/1.0.0/[Keep a Changelog].
   or being reported as unknown tag (other tags). Continuation lines shorter than 7 characters are no longer dropped.
   Values containing new lines are thus re-imported as exported.
 - {url-issues}134[#134] A continuation line starting with `ER` (e.g. `ERythrocytes`) no longer ends the record
+- {url-issues}134[#134] A record missing `ER` before the next record (`TY`) is no longer merged with the next one
 - {url-issues}134[#134] A UTF-8 byte order mark at the start of the input is ignored
 
 ////

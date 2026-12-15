@@ -364,6 +364,24 @@ object KRisProcessingSpec : DescribeSpec({
         }
     }
 
+    describe("with record not terminated by ER before the next record") {
+        val lines = listOf("TY  - JOUR", "TI  - first", "", "TY  - BOOK", "TI  - second", "ER  - ")
+
+        it("should deliver both records, the first one with a warning, when reporting problems") {
+            val results = runBlocking { KRis.processWithProblems(lines.asFlow()).toList() }
+            results.map { r -> r.record.type to r.record.title } shouldBe
+                listOf(RisType.JOUR to "first", RisType.BOOK to "second")
+            results.map { r -> r.firstLineNumber..r.lastLineNumber } shouldBe listOf(1..2, 4..6)
+            results.first().problems shouldBe listOf(
+                RisImportProblem(UNTERMINATED_RECORD, 2, "ER", "", "Record not terminated by ER in line 2")
+            )
+            results.last().problems shouldBe emptyList()
+        }
+        it("should deliver both records silently in strict mode") {
+            runBlocking { KRis.process(lines.asFlow()).toList() }.map { it.title } shouldBe listOf("first", "second")
+        }
+    }
+
     describe("with continuation lines") {
         fun resultOf(vararg lines: String) =
             runBlocking { KRis.processWithProblems(lines.asList().asFlow()).toList() }.first()

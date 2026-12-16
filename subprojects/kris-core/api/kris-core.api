@@ -30,6 +30,7 @@ public final class ch/difty/kris/KRisExtensionsKt {
 	public static final fun toRisImportResults (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun toRisLines (Ljava/util/List;)Ljava/util/List;
 	public static final fun toRisLines (Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+	public static final fun toRisLines (Lkotlin/sequences/Sequence;)Lkotlin/sequences/Sequence;
 	public static final fun toRisLines (Lkotlin/sequences/Sequence;Lkotlinx/coroutines/CoroutineScope;)Lkotlin/sequences/Sequence;
 	public static final fun toRisLines (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun toRisLines (Lkotlinx/coroutines/flow/Flow;Ljava/util/List;)Lkotlinx/coroutines/flow/Flow;

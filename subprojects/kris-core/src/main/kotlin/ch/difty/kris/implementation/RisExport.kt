@@ -27,6 +27,19 @@ internal object RisExport {
         }
     }
 
+    /**
+     * Converts a sequence of [RisRecord]s lazily into a sequence of [String]s in RIS file format.
+     */
+    internal fun build(records: Sequence<RisRecord>): Sequence<String> = sequence {
+        val tagOrder = tagOrder(emptyList())
+        var firstRecord = true
+        records.forEach { risRecord ->
+            if (!firstRecord) yield(LINE_SEPARATOR)
+            firstRecord = false
+            yieldAll(risRecord.linesIn(tagOrder))
+        }
+    }
+
     /** The tags in the order they are written: by required order, then by [sort] (names of [RisTag]s), then by name. */
     private fun tagOrder(sort: List<String>): List<RisTag> {
         val sortMap = sort.withIndex().associate { RisTag.valueOf(it.value) to it.index }.toMap()

@@ -4,6 +4,7 @@ package ch.difty.kris
 
 import ch.difty.kris.domain.RisRecord
 import ch.difty.kris.domain.RisTag
+import ch.difty.kris.implementation.RisExport
 import ch.difty.kris.implementation.RisImport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -82,6 +83,12 @@ public fun Flow<RisRecord>.toRisLines(sort: List<String> = emptyList()): Flow<St
 @JvmOverloads
 public fun List<RisRecord>.toRisLines(sort: List<String> = emptyList()): List<String> =
     runBlocking { asFlow().toRisLines(sort).toList() }
+
+/**
+ * Converts a sequence of [RisRecord]s (as receiver) into a sequence of Strings representing lines in RIS file format.
+ * The records are consumed lazily in the calling thread, i.e. only as far as needed for the next lines.
+ */
+public fun Sequence<RisRecord>.toRisLines(): Sequence<String> = RisExport.build(this)
 
 /**
  * Processes a sequence of [RisRecord]s into a sequence of Strings representing lines in RIS file format.

@@ -11,6 +11,7 @@ import java.util.stream.Stream
  * Converts the RISFile lines provided by the [Reader] as receiver into a list of RisRecords.
  * May throw an [IOException] if the reader fails to deliver lines or a [KRisException]
  * if the lines cannot be parsed successfully.
+ * The reader is not closed, it belongs to the caller.
  */
 @JvmOverloads
 public fun Reader.process(dispatchers: DispatcherProvider = DefaultDispatcherProvider): List<RisRecord> =
@@ -38,6 +39,7 @@ public fun String.process(dispatchers: DispatcherProvider = DefaultDispatcherPro
  * Converts the RISFile lines provided by the [InputStream] as receiver  into a list of RisRecords.
  * May throw an [IOException] if the stream cannot be read successfully,
  * or a [KRisException] if the lines cannot be parsed successfully.
+ * The input stream is not closed, it belongs to the caller.
  */
 @JvmOverloads
 public fun InputStream.process(dispatchers: DispatcherProvider = DefaultDispatcherProvider): List<RisRecord> =

@@ -35,6 +35,7 @@ public object KRisIO {
      * Converts the RISFile lines provided by the reader into a list of [RisRecord]s.
      * May throw an [IOException] if the reader fails to deliver lines
      * or a [KRisException] if the lines cannot be parsed successfully.
+     * The reader is not closed, it belongs to the caller.
      */
     @JvmStatic
     @JvmOverloads
@@ -71,6 +72,7 @@ public object KRisIO {
      * Converts the RISFile lines provided by the [InputStream] into a list of [RisRecord]s.
      * May throw an [IOException] if the stream cannot be read successfully.
      * or a [KRisException] if the lines cannot be parsed successfully.
+     * The input stream is not closed, it belongs to the caller.
      */
     @JvmStatic
     @JvmOverloads
@@ -82,7 +84,7 @@ public object KRisIO {
      * Converts the RISFile lines provided by the reader into a list of [RisImportResult]s.
      * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
      * May throw an [IOException] if the reader fails to deliver lines.
-     * The reader is closed after all lines have been read.
+     * The reader is not closed, it belongs to the caller.
      */
     @JvmStatic
     @JvmOverloads
@@ -91,16 +93,15 @@ public object KRisIO {
         reader: Reader,
         dispatchers: DispatcherProvider = DefaultDispatcherProvider,
     ): List<RisImportResult> =
-        BufferedReader(reader).use { bufferedReader ->
-            runBlocking(dispatchers.io) {
-                KRis.processWithProblems(bufferedReader.lineSequence().asFlow()).toList()
-            }
+        runBlocking(dispatchers.io) {
+            KRis.processWithProblems(BufferedReader(reader).lineSequence().asFlow()).toList()
         }
 
     /**
      * Converts the RISFile lines in the provided [File] into a list of [RisImportResult]s.
      * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
      * May throw an [IOException] if the file cannot be read successfully.
+     * The file is closed after reading.
      */
     @JvmStatic
     @JvmOverloads
@@ -108,12 +109,13 @@ public object KRisIO {
     public fun processWithProblems(
         file: File,
         dispatchers: DispatcherProvider = DefaultDispatcherProvider,
-    ): List<RisImportResult> = processWithProblems(file.bufferedReader(), dispatchers)
+    ): List<RisImportResult> = file.bufferedReader().use { processWithProblems(it, dispatchers) }
 
     /**
      * Converts the RISFile lines from the file with the provided path into a list of [RisImportResult]s.
      * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
      * May throw an [IOException] if the file cannot be read successfully.
+     * The file is closed after reading.
      */
     @JvmStatic
     @JvmOverloads
@@ -121,12 +123,13 @@ public object KRisIO {
     public fun processWithProblems(
         filePath: String,
         dispatchers: DispatcherProvider = DefaultDispatcherProvider,
-    ): List<RisImportResult> = processWithProblems(File(filePath).bufferedReader(), dispatchers)
+    ): List<RisImportResult> = processWithProblems(File(filePath), dispatchers)
 
     /**
      * Converts the RISFile lines provided by the [InputStream] into a list of [RisImportResult]s.
      * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
      * May throw an [IOException] if the stream cannot be read successfully.
+     * The input stream is not closed, it belongs to the caller.
      */
     @JvmStatic
     @JvmOverloads
@@ -191,16 +194,12 @@ public object KRisIO {
      *
      * The stream is lazy: lines are read only as far as needed for the next result.
      * Failures of the reader surface as [java.io.UncheckedIOException] while consuming the stream.
-     * Closing the stream closes the reader - consider using try-with-resources (Java) or `use` (Kotlin).
+     * The reader is not closed, it belongs to the caller. Streams read from a file or path close the file when
+     * the stream is closed - consider using try-with-resources (Java) or `use` (Kotlin).
      */
     @JvmStatic
-    public fun processToStreamWithProblems(reader: Reader): Stream<RisImportResult> {
-        val bufferedReader = reader.buffered()
-        return bufferedReader.lines().iterator().asSequence()
-            .toRisImportResults()
-            .asStream()
-            .onClose { bufferedReader.close() }
-    }
+    public fun processToStreamWithProblems(reader: Reader): Stream<RisImportResult> =
+        reader.buffered().lines().iterator().asSequence().toRisImportResults().asStream()
 
     /**
      * Converts the RISFile lines in the provided [File] into a stream of [RisImportResult]s.
@@ -210,8 +209,10 @@ public object KRisIO {
      */
     @JvmStatic
     @Throws(IOException::class)
-    public fun processToStreamWithProblems(file: File): Stream<RisImportResult> =
-        processToStreamWithProblems(file.bufferedReader())
+    public fun processToStreamWithProblems(file: File): Stream<RisImportResult> {
+        val reader = file.bufferedReader()
+        return processToStreamWithProblems(reader).onClose { reader.close() }
+    }
 
     /**
      * Converts the RISFile lines from the file with the provided path into a stream of [RisImportResult]s.
@@ -222,7 +223,7 @@ public object KRisIO {
     @JvmStatic
     @Throws(IOException::class)
     public fun processToStreamWithProblems(filePath: String): Stream<RisImportResult> =
-        processToStreamWithProblems(File(filePath).bufferedReader())
+        processToStreamWithProblems(File(filePath))
 
     /**
      * Converts the RISFile lines provided by the [InputStream] into a stream of [RisImportResult]s.

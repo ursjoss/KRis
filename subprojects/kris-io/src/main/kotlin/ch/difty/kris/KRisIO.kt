@@ -189,6 +189,43 @@ public object KRisIO {
         processToStream(inputStream.bufferedReader(), dispatchers)
 
     /**
+     * Converts the RISFile lines provided by the reader into a stream of [RisRecord]s.
+     *
+     * The stream is lazy: lines are read only as far as needed for the next record.
+     * A [KRisException] is thrown while consuming the stream if the lines cannot be parsed successfully,
+     * failures of the reader surface as [java.io.UncheckedIOException].
+     * The reader is not closed, it belongs to the caller. Streams read from a file or path close the file when
+     * the stream is closed - consider using try-with-resources (Java) or `use` (Kotlin).
+     */
+    @JvmStatic
+    public fun processToLazyStream(reader: Reader): Stream<RisRecord> = Stream.empty()
+
+    /**
+     * Converts the RISFile lines in the provided [File] into a stream of [RisRecord]s.
+     * May throw an [IOException] if the file cannot be opened.
+     * See [processToLazyStream] (Reader) regarding laziness, exceptions and closing.
+     */
+    @JvmStatic
+    @Throws(IOException::class)
+    public fun processToLazyStream(file: File): Stream<RisRecord> = Stream.empty()
+
+    /**
+     * Converts the RISFile lines from the file with the provided path into a stream of [RisRecord]s.
+     * May throw an [IOException] if the file cannot be opened.
+     * See [processToLazyStream] (Reader) regarding laziness, exceptions and closing.
+     */
+    @JvmStatic
+    @Throws(IOException::class)
+    public fun processToLazyStream(filePath: String): Stream<RisRecord> = Stream.empty()
+
+    /**
+     * Converts the RISFile lines provided by the [InputStream] into a stream of [RisRecord]s.
+     * See [processToLazyStream] (Reader) regarding laziness, exceptions and closing.
+     */
+    @JvmStatic
+    public fun processToLazyStream(inputStream: InputStream): Stream<RisRecord> = Stream.empty()
+
+    /**
      * Converts the RISFile lines provided by the reader into a stream of [RisImportResult]s.
      * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
      *

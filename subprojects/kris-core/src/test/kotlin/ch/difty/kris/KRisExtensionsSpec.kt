@@ -4,6 +4,8 @@ import ch.difty.kris.domain.RisRecord
 import ch.difty.kris.domain.RisType
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -95,6 +97,19 @@ object KRisExtensionsSpec : DescribeSpec({
             records.toRisLines().take(3).toList() shouldBe
                 listOf("TY  - JOUR", "SP  - 2", "ER  - ").map { it + System.lineSeparator() }
             recordsRead shouldBe 1
+        }
+    }
+
+    describe("sequence variants with coroutine scope") {
+        val extensions = Class.forName("ch.difty.kris.KRisExtensionsKt").declaredMethods
+            .filter { method -> method.parameterTypes.contentEquals(arrayOf(Sequence::class.java, CoroutineScope::class.java)) }
+
+        it("should be deprecated in favor of the variants without scope") {
+            extensions.map { m -> m.name to m.getAnnotation(Deprecated::class.java)?.replaceWith?.expression }.toSet() shouldBe
+                setOf("toRisRecords" to "this.toRisRecords()", "toRisLines" to "this.toRisLines()")
+        }
+        it("should announce the removal in 0.7.0") {
+            extensions.forEach { m -> m.getAnnotation(Deprecated::class.java)?.message shouldContain "0.7.0" }
         }
     }
 

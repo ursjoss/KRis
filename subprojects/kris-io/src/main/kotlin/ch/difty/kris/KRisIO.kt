@@ -172,6 +172,7 @@ public object KRisIO {
     )
     @JvmStatic
     @JvmOverloads
+    @Suppress("DEPRECATION") // delegates to the deprecated reader variant
     @Throws(IOException::class)
     public fun processToStream(file: File, dispatchers: DispatcherProvider = DefaultDispatcherProvider): Stream<RisRecord> =
         file.bufferedReader().use { processToStream(it, dispatchers) }
@@ -188,6 +189,7 @@ public object KRisIO {
     )
     @JvmStatic
     @JvmOverloads
+    @Suppress("DEPRECATION") // delegates to the deprecated reader variant
     @Throws(IOException::class)
     public fun processToStream(filePath: String, dispatchers: DispatcherProvider = DefaultDispatcherProvider): Stream<RisRecord> =
         processToStream(File(filePath), dispatchers)
@@ -204,6 +206,7 @@ public object KRisIO {
     )
     @JvmStatic
     @JvmOverloads
+    @Suppress("DEPRECATION") // delegates to the deprecated reader variant
     @Throws(IOException::class)
     public fun processToStream(inputStream: InputStream, dispatchers: DispatcherProvider = DefaultDispatcherProvider): Stream<RisRecord> =
         processToStream(inputStream.bufferedReader(), dispatchers)

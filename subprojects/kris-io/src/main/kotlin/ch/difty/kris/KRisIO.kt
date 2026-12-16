@@ -54,7 +54,7 @@ public object KRisIO {
     @JvmOverloads
     @Throws(IOException::class)
     public fun process(file: File, dispatchers: DispatcherProvider = DefaultDispatcherProvider): List<RisRecord> =
-        process(file.bufferedReader(), dispatchers)
+        file.bufferedReader().use { process(it, dispatchers) }
 
     /**
      * Converts the RISFile lines from the file with the provided path into a list of [RisRecord]s.
@@ -65,7 +65,7 @@ public object KRisIO {
     @JvmOverloads
     @Throws(IOException::class)
     public fun process(filePath: String, dispatchers: DispatcherProvider = DefaultDispatcherProvider): List<RisRecord> =
-        process(File(filePath).bufferedReader(), dispatchers)
+        process(File(filePath), dispatchers)
 
     /**
      * Converts the RISFile lines provided by the [InputStream] into a list of [RisRecord]s.
@@ -161,7 +161,7 @@ public object KRisIO {
     @JvmOverloads
     @Throws(IOException::class)
     public fun processToStream(file: File, dispatchers: DispatcherProvider = DefaultDispatcherProvider): Stream<RisRecord> =
-        processToStream(file.bufferedReader(), dispatchers)
+        file.bufferedReader().use { processToStream(it, dispatchers) }
 
     /**
      * Converts the RISFile lines from the file with the provided path into a stream of [RisRecord]s.
@@ -172,7 +172,7 @@ public object KRisIO {
     @JvmOverloads
     @Throws(IOException::class)
     public fun processToStream(filePath: String, dispatchers: DispatcherProvider = DefaultDispatcherProvider): Stream<RisRecord> =
-        processToStream(File(filePath).bufferedReader(), dispatchers)
+        processToStream(File(filePath), dispatchers)
 
     /**
      * Converts the RISFile lines provided by the [InputStream] into a stream of [RisRecord]s.

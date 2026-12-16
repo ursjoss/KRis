@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import ch.difty.kris.KRis;
+import ch.difty.kris.KRisException;
 import ch.difty.kris.KRisIO;
 import ch.difty.kris.RisImportProblem;
 import ch.difty.kris.RisImportResult;
@@ -141,6 +142,17 @@ public class GuideExamples {
             final List<RisRecord> fromInputStream = KRisIO.process(s);
         }
         // end::process[]
+    }
+
+    void processCatchingKRisException() throws IOException {
+        // tag::processCatchingKRisException[]
+        try {
+            KRisIO.process("import.ris");
+        } catch (KRisException e) {
+            final RisImportProblem problem = e.getProblem();
+            System.out.println(problem.getKind() + " in line " + problem.getLineNumber() + ": " + problem.getRawValue());
+        }
+        // end::processCatchingKRisException[]
     }
 
     void processWithProblems() throws IOException {

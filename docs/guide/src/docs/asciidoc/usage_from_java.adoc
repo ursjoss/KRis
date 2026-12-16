@@ -146,7 +146,13 @@ The kind is suitable e.g. as key for translated messages. Errors make the strict
 |===
 
 The `KRisException` thrown by the strict variants names the problem, the line number and the raw value
-(abbreviated to 100 characters). `getProblem()` provides the details as `RisImportProblem`.
+(abbreviated to 100 characters). It is unchecked, `getProblem()` provides the details:
+
+.Handling the exception of the strict import [Java]
+[subs=attributes+,source,java]
+----
+include::../../../../../subprojects/kris-guide/src/test/java/ch/difty/kris/guide/GuideExamples.java[tags=processCatchingKRisException]
+----
 
 KRis closes what it opens itself (file, path). A reader or input stream you pass in belongs to you, KRis does not close it.
 

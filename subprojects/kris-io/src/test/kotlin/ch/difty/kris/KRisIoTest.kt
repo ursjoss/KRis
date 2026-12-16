@@ -40,7 +40,7 @@ internal class KRisIoTest {
 
     @Test
     internal fun givenReaderFailingAfterFirstRecord_whenStreamingWithProblems_firstRecordIsAvailable() {
-        KRisIO.processToStreamWithProblems(FailingAfterFirstRecordReader()).use { stream ->
+        KRisIO.processToLazyStreamWithProblems(FailingAfterFirstRecordReader()).use { stream ->
             stream.findFirst().get().record.type shouldBe RisType.JOUR
         }
     }
@@ -49,7 +49,7 @@ internal class KRisIoTest {
     internal fun whenClosingStreamWithProblems_callersReaderIsNotClosed() {
         val reader = CloseTrackingReader("TY  - JOUR\nER  - \n")
 
-        KRisIO.processToStreamWithProblems(reader).close()
+        KRisIO.processToLazyStreamWithProblems(reader).close()
 
         reader.closed shouldBe false
     }

@@ -64,8 +64,8 @@ internal class KRisIoResourceHandlingTest {
     }
 
     @Test
-    fun processToStreamWithProblems_fromFile_closesTheFileWhenTheStreamIsClosed() {
-        KRisIO.processToStreamWithProblems(file).use { stream ->
+    fun processToLazyStreamWithProblems_fromFile_closesTheFileWhenTheStreamIsClosed() {
+        KRisIO.processToLazyStreamWithProblems(file).use { stream ->
             stream.findFirst()
             openDescriptorsTo(file) shouldBe 1
         }
@@ -73,8 +73,8 @@ internal class KRisIoResourceHandlingTest {
     }
 
     @Test
-    fun processToStreamWithProblems_fromPath_closesTheFileWhenTheStreamIsClosed() {
-        KRisIO.processToStreamWithProblems(file.path).use { stream ->
+    fun processToLazyStreamWithProblems_fromPath_closesTheFileWhenTheStreamIsClosed() {
+        KRisIO.processToLazyStreamWithProblems(file.path).use { stream ->
             stream.findFirst()
             openDescriptorsTo(file) shouldBe 1
         }

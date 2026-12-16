@@ -49,12 +49,12 @@ The format is based on https://keepachangelog.com/en/1.0.0/[Keep a Changelog].
 .Added
 - {url-issues}134[#134] Graceful import: `...WithProblems` variants (`KRis.processWithProblems`,
   `KRis.processListWithProblems`, `KRis.processObservablesWithProblems`, `toRisImportResults`,
-  `KRisIO.processWithProblems`, `KRisIO.processToStreamWithProblems` and the respective IO extensions)
+  `KRisIO.processWithProblems`, `KRisIO.processToLazyStreamWithProblems` and the respective IO extensions)
   return a `RisImportResult` per record instead of throwing. It holds the record, the line range of the record
   (`firstLineNumber`, `lastLineNumber`) and the `RisImportProblem`s
   (kind, severity, line number, tag, raw value, message).
   Problem kinds: `UNKNOWN_TAG`, `INVALID_VALUE`, `ORPHAN_LINE` (errors), `TRUNCATED`, `UNTERMINATED_RECORD` (warnings).
-  `processToStreamWithProblems` streams lazily (lines are read on demand); closing the stream closes the reader.
+  `processToLazyStreamWithProblems` streams lazily (lines are read on demand); closing the stream closes the reader.
   `processWithProblems` closes the reader after reading all lines.
 - {url-issues}134[#134] `KRisException.problem` provides the `RisImportProblem` that caused the exception
 - {url-issues}134[#134] `RisRecord.tagValues()` returns the values of all tags that are set as read-only map

@@ -6,7 +6,7 @@ import ch.difty.kris.domain.RisRecord
 import ch.difty.kris.domain.RisType
 import ch.difty.kris.process
 import ch.difty.kris.processToStream
-import ch.difty.kris.processToStreamWithProblems
+import ch.difty.kris.processToLazyStreamWithProblems
 import ch.difty.kris.processWithProblems
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldHaveSize
@@ -87,16 +87,16 @@ object KRisIoUsageImportSpec : DescribeSpec({
 
         describe("toStream variants") {
             it("can read from File") {
-                file.processToStreamWithProblems().toList().rawValues() shouldBe expected
+                file.processToLazyStreamWithProblems().toList().rawValues() shouldBe expected
             }
             it("can read from Reader") {
-                file.bufferedReader().processToStreamWithProblems().toList().rawValues() shouldBe expected
+                file.bufferedReader().processToLazyStreamWithProblems().toList().rawValues() shouldBe expected
             }
             it("can read from stream") {
-                file.inputStream().processToStreamWithProblems().toList().rawValues() shouldBe expected
+                file.inputStream().processToLazyStreamWithProblems().toList().rawValues() shouldBe expected
             }
             it("can read from path") {
-                file.path.processToStreamWithProblems().toList().rawValues() shouldBe expected
+                file.path.processToLazyStreamWithProblems().toList().rawValues() shouldBe expected
             }
         }
     }

@@ -226,14 +226,14 @@ public class GuideExamples {
         // end::processWithProblems[]
     }
 
-    void processToStreamWithProblems() throws IOException {
-        // tag::processToStreamWithProblems[]
-        try (Stream<RisImportResult> results = KRisIO.processToStreamWithProblems("import.ris")) {
+    void processToLazyStreamWithProblems() throws IOException {
+        // tag::processToLazyStreamWithProblems[]
+        try (Stream<RisImportResult> results = KRisIO.processToLazyStreamWithProblems("import.ris")) {
             results
                 .filter(result -> !result.getProblems().isEmpty())
                 .forEach(result -> System.out.println(result.getProblems()));
         }
-        // end::processToStreamWithProblems[]
+        // end::processToLazyStreamWithProblems[]
     }
 
     void passRisLinesWithProblemsAsList() {

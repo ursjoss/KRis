@@ -198,41 +198,41 @@ public object KRisIO {
      * the stream is closed - consider using try-with-resources (Java) or `use` (Kotlin).
      */
     @JvmStatic
-    public fun processToStreamWithProblems(reader: Reader): Stream<RisImportResult> =
+    public fun processToLazyStreamWithProblems(reader: Reader): Stream<RisImportResult> =
         reader.buffered().lines().iterator().asSequence().toRisImportResults().asStream()
 
     /**
      * Converts the RISFile lines in the provided [File] into a stream of [RisImportResult]s.
      * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
-     * May throw an [IOException] if the file cannot be opened. See [processToStreamWithProblems] (Reader)
+     * May throw an [IOException] if the file cannot be opened. See [processToLazyStreamWithProblems] (Reader)
      * regarding laziness and closing.
      */
     @JvmStatic
     @Throws(IOException::class)
-    public fun processToStreamWithProblems(file: File): Stream<RisImportResult> {
+    public fun processToLazyStreamWithProblems(file: File): Stream<RisImportResult> {
         val reader = file.bufferedReader()
-        return processToStreamWithProblems(reader).onClose { reader.close() }
+        return processToLazyStreamWithProblems(reader).onClose { reader.close() }
     }
 
     /**
      * Converts the RISFile lines from the file with the provided path into a stream of [RisImportResult]s.
      * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
-     * May throw an [IOException] if the file cannot be opened. See [processToStreamWithProblems] (Reader)
+     * May throw an [IOException] if the file cannot be opened. See [processToLazyStreamWithProblems] (Reader)
      * regarding laziness and closing.
      */
     @JvmStatic
     @Throws(IOException::class)
-    public fun processToStreamWithProblems(filePath: String): Stream<RisImportResult> =
-        processToStreamWithProblems(File(filePath))
+    public fun processToLazyStreamWithProblems(filePath: String): Stream<RisImportResult> =
+        processToLazyStreamWithProblems(File(filePath))
 
     /**
      * Converts the RISFile lines provided by the [InputStream] into a stream of [RisImportResult]s.
      * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
-     * See [processToStreamWithProblems] (Reader) regarding laziness and closing.
+     * See [processToLazyStreamWithProblems] (Reader) regarding laziness and closing.
      */
     @JvmStatic
-    public fun processToStreamWithProblems(inputStream: InputStream): Stream<RisImportResult> =
-        processToStreamWithProblems(inputStream.bufferedReader())
+    public fun processToLazyStreamWithProblems(inputStream: InputStream): Stream<RisImportResult> =
+        processToLazyStreamWithProblems(inputStream.bufferedReader())
 
     //endregion
 

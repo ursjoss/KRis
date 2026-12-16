@@ -46,30 +46,30 @@ internal class KRisIoTest {
     }
 
     @Test
-    internal fun whenClosingStreamWithProblems_readerIsClosed() {
-        val reader = mockk<Reader>(relaxed = true)
+    internal fun whenClosingStreamWithProblems_callersReaderIsNotClosed() {
+        val reader = CloseTrackingReader("TY  - JOUR\nER  - \n")
 
         KRisIO.processToStreamWithProblems(reader).close()
 
-        verify { reader.close() }
+        reader.closed shouldBe false
     }
 
     @Test
-    internal fun whenProcessingWithProblems_readerIsClosed() {
+    internal fun whenProcessingWithProblems_callersReaderIsNotClosed() {
         val reader = CloseTrackingReader("TY  - JOUR\nER  - \n")
 
         KRisIO.processWithProblems(reader)
 
-        reader.closed shouldBe true
+        reader.closed shouldBe false
     }
 
     @Test
-    internal fun whenProcessingWithProblemsFromInputStream_inputStreamIsClosed() {
+    internal fun whenProcessingWithProblemsFromInputStream_callersInputStreamIsNotClosed() {
         val inputStream = CloseTrackingInputStream("TY  - JOUR\nER  - \n".toByteArray())
 
         KRisIO.processWithProblems(inputStream)
 
-        inputStream.closed shouldBe true
+        inputStream.closed shouldBe false
     }
 
     private class CloseTrackingReader(content: String) : StringReader(content) {

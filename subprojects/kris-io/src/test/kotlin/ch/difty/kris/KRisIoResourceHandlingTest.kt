@@ -51,6 +51,36 @@ internal class KRisIoResourceHandlingTest {
         openDescriptorsTo(file) shouldBe 0
     }
 
+    @Test
+    fun processWithProblems_fromFile_closesTheFile() {
+        KRisIO.processWithProblems(file)
+        openDescriptorsTo(file) shouldBe 0
+    }
+
+    @Test
+    fun processWithProblems_fromPath_closesTheFile() {
+        KRisIO.processWithProblems(file.path)
+        openDescriptorsTo(file) shouldBe 0
+    }
+
+    @Test
+    fun processToStreamWithProblems_fromFile_closesTheFileWhenTheStreamIsClosed() {
+        KRisIO.processToStreamWithProblems(file).use { stream ->
+            stream.findFirst()
+            openDescriptorsTo(file) shouldBe 1
+        }
+        openDescriptorsTo(file) shouldBe 0
+    }
+
+    @Test
+    fun processToStreamWithProblems_fromPath_closesTheFileWhenTheStreamIsClosed() {
+        KRisIO.processToStreamWithProblems(file.path).use { stream ->
+            stream.findFirst()
+            openDescriptorsTo(file) shouldBe 1
+        }
+        openDescriptorsTo(file) shouldBe 0
+    }
+
     private fun openDescriptorsTo(file: File): Int {
         val target = file.toPath().toRealPath()
         return File(PROC_FD).listFiles().orEmpty().count { fd ->

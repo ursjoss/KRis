@@ -1,5 +1,7 @@
 package ch.difty.kris
 
+import ch.difty.kris.domain.RisRecord
+import ch.difty.kris.domain.RisType
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.asFlow
@@ -72,6 +74,27 @@ object KRisExtensionsSpec : DescribeSpec({
 
             lines.toRisRecords().first().startPage shouldBe "2"
             linesRead shouldBe recordWithoutNewLines.size
+        }
+    }
+
+    describe("with a sequence of records converted to lines") {
+        val record = RisRecord(type = RisType.JOUR, startPage = "2")
+
+        it("should read the records in the calling thread, without coroutines") {
+            val readingThreads = mutableSetOf<Thread>()
+            val records = sequenceOf(record, record).onEach { readingThreads += Thread.currentThread() }
+
+            records.toRisLines().toList()
+
+            readingThreads shouldBe setOf(Thread.currentThread())
+        }
+        it("should read only as many records as needed for the first lines") {
+            var recordsRead = 0
+            val records = generateSequence { record }.onEach { recordsRead++ }
+
+            records.toRisLines().take(3).toList() shouldBe
+                listOf("TY  - JOUR", "SP  - 2", "ER  - ").map { it + System.lineSeparator() }
+            recordsRead shouldBe 1
         }
     }
 

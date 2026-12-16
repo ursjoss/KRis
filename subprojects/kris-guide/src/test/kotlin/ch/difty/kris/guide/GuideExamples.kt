@@ -7,13 +7,12 @@ import ch.difty.kris.accept
 import ch.difty.kris.domain.RisRecord
 import ch.difty.kris.domain.RisType
 import ch.difty.kris.process
+import ch.difty.kris.processToLazyStream
 import ch.difty.kris.processWithProblems
 import ch.difty.kris.risTagNames
 import ch.difty.kris.toRisImportResults
 import ch.difty.kris.toRisLines
 import ch.difty.kris.toRisRecords
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
@@ -172,6 +171,14 @@ fun processPath() {
     // end::processPath[]
 }
 
+fun processFileAsLazyStream() {
+    // tag::processFileAsLazyStream[]
+    File("import.ris").processToLazyStream().use { records ->
+        records.forEach { record -> println(record.title) }
+    }
+    // end::processFileAsLazyStream[]
+}
+
 @Suppress("UNUSED_VARIABLE", "UNREACHABLE_CODE")
 fun passRisLinesAsList() {
     // tag::passRisLinesAsList[]
@@ -181,13 +188,12 @@ fun passRisLinesAsList() {
     // end::passRisLinesAsList[]
 }
 
-@OptIn(DelicateCoroutinesApi::class)
 @Suppress("UNUSED_VARIABLE", "UNREACHABLE_CODE")
 fun passRisLinesAsSequence() {
     // tag::passRisLinesAsSequence[]
     val lineSequence: Sequence<String> = TODO()
 
-    val records: Sequence<RisRecord> = lineSequence.toRisRecords(GlobalScope)
+    val records: Sequence<RisRecord> = lineSequence.toRisRecords()
     // end::passRisLinesAsSequence[]
 }
 

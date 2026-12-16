@@ -162,8 +162,9 @@ public class GuideExamples {
 
     void processReaderAsStream() throws IOException {
         // tag::processReaderAsStream[]
-        try (final BufferedReader reader = new BufferedReader(new FileReader("import.ris"))) {
-            final Stream<RisRecord> records = KRisIO.processToStream(reader);
+        try (final BufferedReader reader = new BufferedReader(new FileReader("import.ris"));
+             final Stream<RisRecord> records = KRisIO.processToLazyStream(reader)) {
+            records.forEach(System.out::println);
         }
         // end::processReaderAsStream[]
     }
@@ -171,24 +172,27 @@ public class GuideExamples {
     void processFileAsStream() throws IOException {
         // tag::processFileAsStream[]
         final File file = new File("import.ris");
-        final Stream<RisRecord> records = KRisIO.processToStream(file);
+        try (final Stream<RisRecord> records = KRisIO.processToLazyStream(file)) {
+            records.forEach(System.out::println);
+        }
         // end::processFileAsStream[]
-        System.out.println(records);
     }
 
     void processInputStreamAsStream() throws IOException {
         // tag::processInputStreamAsStream[]
-        try (InputStream s = new BufferedInputStream(new FileInputStream("import.ris"))) {
-            final Stream<RisRecord> records = KRisIO.processToStream(s);
+        try (final InputStream s = new BufferedInputStream(new FileInputStream("import.ris"));
+             final Stream<RisRecord> records = KRisIO.processToLazyStream(s)) {
+            records.forEach(System.out::println);
         }
         // end::processInputStreamAsStream[]
     }
 
     void processPathAsStream() throws IOException {
         // tag::processPathAsStream[]
-        final Stream<RisRecord> records = KRisIO.processToStream("import.ris");
+        try (final Stream<RisRecord> records = KRisIO.processToLazyStream("import.ris")) {
+            records.forEach(System.out::println);
+        }
         // end::processPathAsStream[]
-        System.out.println(records);
     }
 
     void passRisLinesAsList() {

@@ -155,6 +155,17 @@ include::../../../../../subprojects/kris-guide/src/test/kotlin/ch/difty/kris/gui
 include::../../../../../subprojects/kris-guide/src/test/kotlin/ch/difty/kris/guide/GuideExamples.kt[tags=processPath]
 ----
 
+For large files, you may prefer a lazy stream: `processToLazyStream` reads the lines only as far as needed
+for the next record. Use it within `use { }`. Closing it closes the file if KRis opened it (file, path).
+A reader or input stream you pass in stays open, it belongs to you.
+Parse errors (`KRisException`) are thrown while consuming the stream, IO errors as `UncheckedIOException`.
+
+.Reading RIS records lazily as stream from File [kotlin]
+[subs=attributes+,source,kotlin]
+----
+include::../../../../../subprojects/kris-guide/src/test/kotlin/ch/difty/kris/guide/GuideExamples.kt[tags=processFileAsLazyStream]
+----
+
 [[_kotlin_usage_import_memory]]
 === RIS file lines in memory
 
@@ -212,7 +223,8 @@ The kind is suitable e.g. as key for translated messages.
 Errors make the default import throw, warnings don't.
 
 * The `processToLazyStreamWithProblems` variants are lazy: lines are read only as far as needed for the next result.
-  Closing the stream closes the underlying reader, so use the stream within `use { }`.
+  Use the stream within `use { }`: closing it closes the file if KRis opened it (file, path).
+  A reader or input stream you pass in is never closed by KRis, it belongs to you.
 * A line starting with a two character tag followed by `  -` (e.g. `TI  - `) is a tag line.
   Any other non-blank line continues the value of the preceding tag and is appended with a new line.
   For list tags (e.g. `AU`, `KW`) it is appended to the last element, e.g. `"Smith,\nJ."`.

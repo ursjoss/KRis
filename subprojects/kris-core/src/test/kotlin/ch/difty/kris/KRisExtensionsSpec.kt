@@ -57,6 +57,24 @@ object KRisExtensionsSpec : DescribeSpec({
         it("should report the problem") { results.first().problems.map { p -> p.rawValue } shouldBe listOf("FOO") }
     }
 
+    describe("with a sequence of lines converted to records") {
+        it("should read the lines in the calling thread, without coroutines") {
+            val readingThreads = mutableSetOf<Thread>()
+            val lines = recordWithoutNewLines.asSequence().onEach { readingThreads += Thread.currentThread() }
+
+            lines.toRisRecords().toList()
+
+            readingThreads shouldBe setOf(Thread.currentThread())
+        }
+        it("should read only as many lines as needed for the first record") {
+            var linesRead = 0
+            val lines = generateSequence { recordWithoutNewLines }.flatten().onEach { linesRead++ }
+
+            lines.toRisRecords().first().startPage shouldBe "2"
+            linesRead shouldBe recordWithoutNewLines.size
+        }
+    }
+
     describe("with a list of lines - each w/o new lines") {
         it("should extract startPage") {
             recordWithoutNewLines.toRisRecords().first().startPage shouldBe "2"

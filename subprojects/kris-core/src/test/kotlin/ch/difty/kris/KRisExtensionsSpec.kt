@@ -6,6 +6,8 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -110,6 +112,28 @@ object KRisExtensionsSpec : DescribeSpec({
         }
         it("should announce the removal in 0.7.0") {
             extensions.forEach { m -> m.getAnnotation(Deprecated::class.java)?.message shouldContain "0.7.0" }
+        }
+
+        @Suppress("DEPRECATION")
+        @OptIn(DelicateCoroutinesApi::class)
+        it("should no longer use the scope but read the lines in the calling thread (fixed coroutine leak)") {
+            val readingThreads = mutableSetOf<Thread>()
+            val lines = recordWithoutNewLines.asSequence().onEach { readingThreads += Thread.currentThread() }
+
+            lines.toRisRecords(GlobalScope).toList().first().startPage shouldBe "2"
+
+            readingThreads shouldBe setOf(Thread.currentThread())
+        }
+
+        @Suppress("DEPRECATION")
+        @OptIn(DelicateCoroutinesApi::class)
+        it("should no longer use the scope but read the records in the calling thread (fixed coroutine leak)") {
+            val readingThreads = mutableSetOf<Thread>()
+            val records = sequenceOf(RisRecord(type = RisType.JOUR)).onEach { readingThreads += Thread.currentThread() }
+
+            records.toRisLines(GlobalScope).toList().first() shouldBe "TY  - JOUR" + System.lineSeparator()
+
+            readingThreads shouldBe setOf(Thread.currentThread())
         }
     }
 

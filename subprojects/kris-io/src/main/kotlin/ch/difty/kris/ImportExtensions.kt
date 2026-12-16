@@ -50,6 +50,11 @@ public fun InputStream.process(dispatchers: DispatcherProvider = DefaultDispatch
  * May throw an [IOException] if the reader fails to deliver lines or a [KRisException]
  * if the lines cannot be parsed successfully.
  */
+@Deprecated(
+    message = "Not lazy, reads all records into memory first. Use processToLazyStream() instead " +
+        "(Java: ImportLazyStreamExtensionsKt.processToLazyStream(reader)) and close the stream. Will be removed in 0.7.0.",
+    replaceWith = ReplaceWith("this.processToLazyStream()", "ch.difty.kris.processToLazyStream"),
+)
 @JvmOverloads
 public fun Reader.processToStream(dispatchers: DispatcherProvider = DefaultDispatcherProvider): Stream<RisRecord> =
     KRisIO.processToStream(this, dispatchers)
@@ -59,6 +64,11 @@ public fun Reader.processToStream(dispatchers: DispatcherProvider = DefaultDispa
  * May throw an [IOException] if the file cannot be read successfully,
  * or a [KRisException] if the lines cannot be parsed successfully.
  */
+@Deprecated(
+    message = "Not lazy, reads all records into memory first. Use processToLazyStream() instead " +
+        "(Java: ImportLazyStreamExtensionsKt.processToLazyStream(file)) and close the stream. Will be removed in 0.7.0.",
+    replaceWith = ReplaceWith("this.processToLazyStream()", "ch.difty.kris.processToLazyStream"),
+)
 @JvmOverloads
 public fun File.processToStream(dispatchers: DispatcherProvider = DefaultDispatcherProvider): Stream<RisRecord> =
     KRisIO.processToStream(this, dispatchers)
@@ -68,6 +78,11 @@ public fun File.processToStream(dispatchers: DispatcherProvider = DefaultDispatc
  * May throw an [IOException] if the file cannot be read successfully,
  * or a [KRisException] if the lines cannot be parsed successfully.
  */
+@Deprecated(
+    message = "Not lazy, reads all records into memory first. Use processToLazyStream() instead " +
+        "(Java: ImportLazyStreamExtensionsKt.processToLazyStream(path)) and close the stream. Will be removed in 0.7.0.",
+    replaceWith = ReplaceWith("this.processToLazyStream()", "ch.difty.kris.processToLazyStream"),
+)
 @JvmOverloads
 public fun String.processToStream(dispatchers: DispatcherProvider = DefaultDispatcherProvider): Stream<RisRecord> =
     KRisIO.processToStream(this, dispatchers)
@@ -77,6 +92,11 @@ public fun String.processToStream(dispatchers: DispatcherProvider = DefaultDispa
  * May throw an [IOException] if the stream cannot be read successfully,
  * or a [KRisException] if the lines cannot be parsed successfully.
  */
+@Deprecated(
+    message = "Not lazy, reads all records into memory first. Use processToLazyStream() instead " +
+        "(Java: ImportLazyStreamExtensionsKt.processToLazyStream(inputStream)) and close the stream. Will be removed in 0.7.0.",
+    replaceWith = ReplaceWith("this.processToLazyStream()", "ch.difty.kris.processToLazyStream"),
+)
 @JvmOverloads
 public fun InputStream.processToStream(dispatchers: DispatcherProvider = DefaultDispatcherProvider): Stream<RisRecord> =
     KRisIO.processToStream(this, dispatchers)

@@ -144,6 +144,11 @@ public object KRisIO {
      * May throw an [IOException] if the reader fails to deliver lines
      * or a [KRisException] if the lines cannot be parsed successfully.
      */
+    @Deprecated(
+        message = "Not lazy, reads all records into memory first. Use processToLazyStream(reader) instead " +
+            "(Java: KRisIO.processToLazyStream(reader)) and close the stream. Will be removed in 0.7.0.",
+        replaceWith = ReplaceWith("processToLazyStream(reader)"),
+    )
     @JvmStatic
     @JvmOverloads
     @Throws(IOException::class)
@@ -160,6 +165,11 @@ public object KRisIO {
      * May throw an [IOException] if the file cannot be read successfully.
      * or a [KRisException] if the lines cannot be parsed successfully.
      */
+    @Deprecated(
+        message = "Not lazy, reads all records into memory first. Use processToLazyStream(file) instead " +
+            "(Java: KRisIO.processToLazyStream(file)) and close the stream. Will be removed in 0.7.0.",
+        replaceWith = ReplaceWith("processToLazyStream(file)"),
+    )
     @JvmStatic
     @JvmOverloads
     @Throws(IOException::class)
@@ -171,6 +181,11 @@ public object KRisIO {
      * May throw an [IOException] if the file cannot be read successfully.
      * or a [KRisException] if the lines cannot be parsed successfully.
      */
+    @Deprecated(
+        message = "Not lazy, reads all records into memory first. Use processToLazyStream(filePath) instead " +
+            "(Java: KRisIO.processToLazyStream(filePath)) and close the stream. Will be removed in 0.7.0.",
+        replaceWith = ReplaceWith("processToLazyStream(filePath)"),
+    )
     @JvmStatic
     @JvmOverloads
     @Throws(IOException::class)
@@ -182,6 +197,11 @@ public object KRisIO {
      * May throw an [IOException] if the stream cannot be read successfully.
      * or a [KRisException] if the lines cannot be parsed successfully.
      */
+    @Deprecated(
+        message = "Not lazy, reads all records into memory first. Use processToLazyStream(inputStream) instead " +
+            "(Java: KRisIO.processToLazyStream(inputStream)) and close the stream. Will be removed in 0.7.0.",
+        replaceWith = ReplaceWith("processToLazyStream(inputStream)"),
+    )
     @JvmStatic
     @JvmOverloads
     @Throws(IOException::class)

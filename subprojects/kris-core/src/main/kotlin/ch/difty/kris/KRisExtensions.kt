@@ -55,6 +55,11 @@ public fun Sequence<String>.toRisRecords(): Sequence<RisRecord> = RisImport.proc
  * Converts a sequence of Strings (representing lines in a RIS file) (as receiver) into a sequence of [RisRecord]s
  * in a blocking manner. May throw a [KRisException] if the line flow cannot be parsed successfully.
  */
+@Deprecated(
+    message = "Runs through a coroutine in the given scope and may leak it. Use toRisRecords() without scope instead. " +
+        "Will be removed in 0.7.0.",
+    replaceWith = ReplaceWith("this.toRisRecords()"),
+)
 @OptIn(DelicateCoroutinesApi::class)
 public fun Sequence<String>.toRisRecords(scope: CoroutineScope = GlobalScope): Sequence<RisRecord> =
     mapSequence(KRis::process, scope)
@@ -93,6 +98,11 @@ public fun Sequence<RisRecord>.toRisLines(): Sequence<String> = RisExport.build(
 /**
  * Processes a sequence of [RisRecord]s into a sequence of Strings representing lines in RIS file format.
  */
+@Deprecated(
+    message = "Runs through a coroutine in the given scope and may leak it. Use toRisLines() without scope instead. " +
+        "Will be removed in 0.7.0.",
+    replaceWith = ReplaceWith("this.toRisLines()"),
+)
 @OptIn(DelicateCoroutinesApi::class)
 public fun Sequence<RisRecord>.toRisLines(scope: CoroutineScope = GlobalScope): Sequence<String> =
     mapSequence(KRis::build, scope)

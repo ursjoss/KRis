@@ -39,12 +39,14 @@ internal class KRisIoResourceHandlingTest {
         openDescriptorsTo(file) shouldBe 0
     }
 
+    @Suppress("DEPRECATION")
     @Test
     fun processToStream_fromFile_closesTheFile() {
         KRisIO.processToStream(file)
         openDescriptorsTo(file) shouldBe 0
     }
 
+    @Suppress("DEPRECATION")
     @Test
     fun processToStream_fromPath_closesTheFile() {
         KRisIO.processToStream(file.path)

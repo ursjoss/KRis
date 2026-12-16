@@ -70,6 +70,7 @@ The format is based on https://keepachangelog.com/en/1.0.0/[Keep a Changelog].
 - {url-issues}134[#134] An unknown tag following an abstract (`AB`) is reported as unknown tag
   instead of replacing the abstract
 - {url-issues}134[#134] Lines consisting of whitespace only are treated as empty lines
+- {url-issues}613[#613] `KRisException` extends `RuntimeException` instead of `Throwable`, so Java code can catch it
 
 .Fixed
 - {url-issues}134[#134] An invalid reference type (`TY`) throws `KRisException` instead of `IllegalArgumentException`

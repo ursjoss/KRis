@@ -38,7 +38,7 @@
             </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
         </button>
         <div class="navigation-controls--break ui-kit_mobile-only"></div>
-        <div class="library-version" id="library-version">0.5.26
+        <div class="library-version" id="library-version">0.6.0
         </div>
         <div class="navigation-controls">
         <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
@@ -93,7 +93,7 @@
   <div class="breadcrumbs"><a href="../../index.html">kris-core</a><span class="delimiter">/</span><a href="../index.html">ch.difty.kris</a><span class="delimiter">/</span><span class="current">KRis</span></div>
   <div class="cover ">
     <h1 class="cover"><span><span>KRis</span></span></h1>
-    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":kris-core/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="index.html">KRis</a></div><p class="paragraph"><code class="lang-kotlin">RIS</code> format processor and builder. It is capable of</p><ul><li><p class="paragraph">processing lines of RIS files (Strings), converting them to <a href="../../ch.difty.kris.domain/-ris-record/index.html">RisRecord</a>s</p></li><li><p class="paragraph">building well formatted RIS files from <a href="../../ch.difty.kris.domain/-ris-record/index.html">RisRecord</a>s.</p></li></ul><p class="paragraph">The <a href="index.html">KRis</a> class works in non-blocking manner as default. Extension functions provide blocking alternatives for ease of use both from Kotlin or Java.</p><span class="kdoc-tag"><h4 class="">Author</h4><p class="paragraph">Gianluca Colaianni -- g.colaianni5@gmail.com</p><p class="paragraph">Urs Joss - urs.joss@gmx.ch</p></span></div></div>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":kris-core/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="index.html">KRis</a></div><p class="paragraph"><code class="lang-kotlin">RIS</code> format processor and builder. It is capable of</p><ul><li><p class="paragraph">processing lines of RIS files (Strings), converting them to <a href="../../ch.difty.kris.domain/-ris-record/index.html">RisRecord</a>s</p></li><li><p class="paragraph">building well formatted RIS files from <a href="../../ch.difty.kris.domain/-ris-record/index.html">RisRecord</a>s.</p></li></ul><p class="paragraph">When processing, a line starting with a two character tag followed by <code class="lang-kotlin">-</code> (e.g. <code class="lang-kotlin">TI  - </code>) is a tag line. Any other non-blank line continues the value of the preceding tag and is appended with a new line. For list tags (e.g. <code class="lang-kotlin">AU</code>, <code class="lang-kotlin">KW</code>) it is appended to the last element, e.g. <code class="lang-kotlin">"Smith,\nJ."</code>. A record ends with <code class="lang-kotlin">ER  -</code> - or, if <code class="lang-kotlin">ER</code> is missing, with the next <code class="lang-kotlin">TY</code> line or the end of the input.</p><p class="paragraph">The <a href="index.html">KRis</a> class works in non-blocking manner as default. Extension functions provide blocking alternatives for ease of use both from Kotlin or Java.</p><span class="kdoc-tag"><h4 class="">Author</h4><p class="paragraph">Gianluca Colaianni -- g.colaianni5@gmail.com</p><p class="paragraph">Urs Joss - urs.joss@gmx.ch</p></span></div></div>
   </div>
   <div class="tabbedcontent">
     <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
@@ -175,6 +175,21 @@
               </div>
             </div>
           </div>
+<a data-name="-716877167%2FFunctions%2F-2026382967" anchor-label="processListWithProblems" id="-716877167%2FFunctions%2F-2026382967" data-filterable-set=":kris-core/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":kris-core/main" data-filterable-set=":kris-core/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="process-list-with-problems.html"><span>process</span><wbr><span>List</span><wbr><span>With</span><wbr><span><span>Problems</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-716877167%2FFunctions%2F-2026382967"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":kris-core/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="process-list-with-problems.html"><span class="token function">processListWithProblems</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">risLines<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../-ris-import-result/index.html">RisImportResult</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Converts a list of Strings (representing lines in a RIS file) into a list of <a href="../-ris-import-result/index.html">RisImportResult</a>s in blocking manner. Does not throw on unknown tags or unparsable values but reports them as <a href="../-ris-import-problem/index.html">RisImportProblem</a>s.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
 <a data-name="-1549752981%2FFunctions%2F-2026382967" anchor-label="processObservables" id="-1549752981%2FFunctions%2F-2026382967" data-filterable-set=":kris-core/main"></a>
           <div class="table-row table-row_content" data-filterable-current=":kris-core/main" data-filterable-set=":kris-core/main">
             <div class="main-subrow keyValue ">
@@ -186,6 +201,36 @@
               <div>
                 <div class="title">
                   <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":kris-core/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="process-observables.html"><span class="token function">processObservables</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">risLineObservable<span class="token operator">: </span><span data-unresolved-link="io.reactivex/Observable///PointingToDeclaration/">Observable</span><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="io.reactivex/Observable///PointingToDeclaration/">Observable</span><span class="token operator">&lt;</span><a href="../../ch.difty.kris.domain/-ris-record/index.html">RisRecord</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Converts an observable of Strings (representing lines in a RIS file) into an observable of <a href="../../ch.difty.kris.domain/-ris-record/index.html">RisRecord</a>s in non-blocking manner. May throw <a href="../-k-ris-exception/index.html">KRisException</a> if the line flow cannot be parsed successfully.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1205140593%2FFunctions%2F-2026382967" anchor-label="processObservablesWithProblems" id="1205140593%2FFunctions%2F-2026382967" data-filterable-set=":kris-core/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":kris-core/main" data-filterable-set=":kris-core/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="process-observables-with-problems.html"><span>process</span><wbr><span>Observables</span><wbr><span>With</span><wbr><span><span>Problems</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1205140593%2FFunctions%2F-2026382967"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":kris-core/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="process-observables-with-problems.html"><span class="token function">processObservablesWithProblems</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">risLineObservable<span class="token operator">: </span><span data-unresolved-link="io.reactivex/Observable///PointingToDeclaration/">Observable</span><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="io.reactivex/Observable///PointingToDeclaration/">Observable</span><span class="token operator">&lt;</span><a href="../-ris-import-result/index.html">RisImportResult</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Converts an observable of Strings (representing lines in a RIS file) into an observable of <a href="../-ris-import-result/index.html">RisImportResult</a>s in non-blocking manner. Does not throw on unknown tags or unparsable values but reports them as <a href="../-ris-import-problem/index.html">RisImportProblem</a>s.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1461999829%2FFunctions%2F-2026382967" anchor-label="processWithProblems" id="1461999829%2FFunctions%2F-2026382967" data-filterable-set=":kris-core/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":kris-core/main" data-filterable-set=":kris-core/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="process-with-problems.html"><span>process</span><wbr><span>With</span><wbr><span><span>Problems</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1461999829%2FFunctions%2F-2026382967"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":kris-core/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="process-with-problems.html"><span class="token function">processWithProblems</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">lineFlow<span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines.flow/Flow///PointingToDeclaration/">Flow</span><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines.flow/Flow///PointingToDeclaration/">Flow</span><span class="token operator">&lt;</span><a href="../-ris-import-result/index.html">RisImportResult</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Converts a flow of Strings (representing lines in a RIS file) into a flow of <a href="../-ris-import-result/index.html">RisImportResult</a>s. Does not throw on unknown tags or unparsable values but reports them as <a href="../-ris-import-problem/index.html">RisImportProblem</a>s.</p></div></div></div>
                 </div>
               </div>
             </div>

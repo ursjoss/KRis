@@ -17,7 +17,7 @@
 <h1>KRis&#8201;&#8212;&#8201;Library for reading/writing RIS files</h1>
 <div class="details">
 <span id="author" class="author">Gianluca Colaianni, Urs Joss</span><br>
-<span id="revnumber">version 0.5.26</span>
+<span id="revnumber">version 0.6.0</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -30,17 +30,17 @@
 <ul class="sectlevel3">
 <li><a href="#_kotlin_usage_export_blocking">3.1.1. List: Blocking conversion</a></li>
 <li><a href="#_kotlin_usage_export_nonblocking">3.1.2. Flow: Non-Blocking conversion</a></li>
+<li><a href="#_kotlin_usage_export_lazy">3.1.3. Sequence: Lazy conversion</a></li>
 </ul>
 </li>
 <li><a href="#_kotlin_usage_import">3.2. Import: Text file &#8594; RIS records</a>
 <ul class="sectlevel3">
-<li><a href="#_kotlin_usage_import_file">3.2.1. Reading from File</a></li>
-<li><a href="#_kotlin_usage_import_memory">3.2.2. RIS file lines in memory</a>
-<ul class="sectlevel4">
-<li><a href="#_kotlin_usage_import_memory_blocking">Lists/Sequences: blocking conversion</a></li>
-<li><a href="#_kotlin_usage_import_memory_nonblocking">Flow: non-blocking conversion</a></li>
-</ul>
-</li>
+<li><a href="#_kotlin_usage_import_variants">3.2.1. Strict import or reporting problems</a></li>
+<li><a href="#_kotlin_usage_import_file">3.2.2. Reading from a file</a></li>
+<li><a href="#_kotlin_usage_import_lazy">3.2.3. Reading large files lazily</a></li>
+<li><a href="#_kotlin_usage_import_memory">3.2.4. RIS file lines in memory</a></li>
+<li><a href="#_kotlin_usage_import_format">3.2.5. How lines are read</a></li>
+<li><a href="#_kotlin_usage_import_tag_values">3.2.6. Accessing all tag values of a record</a></li>
 </ul>
 </li>
 </ul>
@@ -55,13 +55,12 @@
 </li>
 <li><a href="#_java_import">4.2. Import: Text file &#8594; RIS records</a>
 <ul class="sectlevel3">
-<li><a href="#_java_import_file">4.2.1. Reading from File</a></li>
-<li><a href="#_java_import_memory">4.2.2. RIS file lines in memory</a>
-<ul class="sectlevel4">
-<li><a href="#_java_import_memory_blocking">Lists: Blocking conversion</a></li>
-<li><a href="#_java_import_memory_nonblocking">Observable : Non-blocking conversion</a></li>
-</ul>
-</li>
+<li><a href="#_java_import_variants">4.2.1. Strict import or reporting problems</a></li>
+<li><a href="#_java_import_file">4.2.2. Reading from a file</a></li>
+<li><a href="#_java_import_lazy">4.2.3. Reading large files lazily</a></li>
+<li><a href="#_java_import_memory">4.2.4. RIS file lines in memory</a></li>
+<li><a href="#_java_import_format">4.2.5. How lines are read</a></li>
+<li><a href="#_java_import_tag_values">4.2.6. Accessing all tag values of a record</a></li>
 </ul>
 </li>
 </ul>
@@ -87,7 +86,7 @@ It is available on <a href="https://github.com/ursjoss/KRis">GitHub</a> and can 
 KRis started as a fork of <a href="https://github.com/fastluca/JRis">JRis</a>, which was developed by Gianluca Colaianni (fastluca).</p>
 </div>
 <div class="paragraph">
-<p>KRis requires Java Platform 17 or later.</p>
+<p>KRis requires Java Platform 21 or later.</p>
 </div>
 </div>
 </div>
@@ -120,7 +119,8 @@ It offers a number of utility functions that allow you to easily handle your use
 <h2 id="_kotlin_usage"><a class="anchor" href="#_kotlin_usage"></a>3. Using <code>KRis</code> from Kotlin</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Using KRis from kotlin allows us to profit from syntactic sugar provided by kotlin like data classes with default arguments for creating RisRecords or extension functions with receivers for calling the actual export/import methods.</p>
+<p>Using KRis from Kotlin allows us to profit from syntactic sugar like data classes with default arguments
+for creating `RisRecord`s, or extension functions for calling the actual export/import methods.</p>
 </div>
 <div class="sect2">
 <h3 id="_kotlin_usage_export"><a class="anchor" href="#_kotlin_usage_export"></a>3.1. Export: RIS records &#8594; text file</h3>
@@ -187,7 +187,8 @@ We can do that by providing a list of RIS tag names (as string) in the order we&
 </td>
 <td class="content">
 <div class="paragraph">
-<p>All the subsequent method calls optionally accept a list of RIS tag names, specifying the tag sort order.
+<p>All the subsequent method calls (except the lazy sequence conversion) optionally accept a list of RIS tag names,
+specifying the tag sort order.
 We will not explicitly mention this option in the subsequent examples.</p>
 </div>
 </td>
@@ -277,6 +278,20 @@ We can use the <code>accept</code> extension function with a writer, a file, an 
 </div>
 </div>
 </div>
+<div class="sect3">
+<h4 id="_kotlin_usage_export_lazy"><a class="anchor" href="#_kotlin_usage_export_lazy"></a>3.1.3. Sequence: Lazy conversion</h4>
+<div class="paragraph">
+<p>A sequence of records is converted lazily in the calling thread:</p>
+</div>
+<div class="listingblock">
+<div class="title">Converting a sequence of <code>RisRecords</code> lazily into a sequence of Strings [kotlin]</div>
+<div class="content">
+<pre class="prettyprint highlight linenums"><code data-lang="source">    val records: Sequence&lt;RisRecord&gt; = sequenceOf(record1, record2)
+
+    val risLines: Sequence&lt;String&gt; = records.toRisLines() // lazy, in the calling thread</code></pre>
+</div>
+</div>
+</div>
 </div>
 <div class="sect2">
 <h3 id="_kotlin_usage_import"><a class="anchor" href="#_kotlin_usage_import"></a>3.2. Import: Text file &#8594; RIS records</h3>
@@ -303,80 +318,253 @@ ER  -</pre>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_kotlin_usage_import_file"><a class="anchor" href="#_kotlin_usage_import_file"></a>3.2.1. Reading from File</h4>
+<h4 id="_kotlin_usage_import_variants"><a class="anchor" href="#_kotlin_usage_import_variants"></a>3.2.1. Strict import or reporting problems</h4>
 <div class="paragraph">
-<p>If we have a reader, file, input stream or simply the path of the file, we can use the method <code>process</code> on the receiver.
-We will receive a list of [RisRecord] instances.</p>
+<p>Every import method comes in two variants:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The <strong>strict</strong> variants return <code>RisRecord</code> instances. They throw a <code>KRisException</code> on the first error,
+e.g. an unknown tag or an unknown reference type in <code>TY</code>.</p>
+</li>
+<li>
+<p>The <strong>reporting</strong> variants (<code>&#8230;&#8203;WithProblems</code>, <code>toRisImportResults</code>) return one <code>RisImportResult</code> per record
+and do not throw on such errors. A result provides the <code>record</code>, the <code>problems</code> encountered
+and the range of lines of the record in the input (<code>firstLineNumber</code>, <code>lastLineNumber</code>).</p>
+</li>
+</ul>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Source</th>
+<th class="tableblock halign-left valign-top">Strict</th>
+<th class="tableblock halign-left valign-top">Reporting problems</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">File, path, reader, input stream</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>process()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>processWithProblems()</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">File, path, reader, input stream (lazy)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>processToLazyStream()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>processToLazyStreamWithProblems()</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>List&lt;String&gt;</code>, <code>Sequence&lt;String&gt;</code>, <code>Flow&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>toRisRecords()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>toRisImportResults()</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Each <code>RisImportProblem</code> provides its <code>kind</code>, the <code>severity</code> derived from it, the <code>lineNumber</code>, the <code>tag</code>,
+the untyped <code>rawValue</code> and an English <code>message</code>. The kind is suitable e.g. as key for translated messages.
+Errors make the strict variants throw, warnings don&#8217;t:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 14.2857%;">
+<col style="width: 57.1429%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Kind</th>
+<th class="tableblock halign-left valign-top">Severity</th>
+<th class="tableblock halign-left valign-top">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>UNKNOWN_TAG</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ERROR</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The line is skipped.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>INVALID_VALUE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ERROR</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The field remains unset (e.g. an unknown reference type in <code>TY</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ORPHAN_LINE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ERROR</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The line is skipped (a non-tag line before the first tag of a record, e.g. a header).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TRUNCATED</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WARNING</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The value is truncated to the maximum length of the tag, the problem holds the full raw value.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>UNTERMINATED_RECORD</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WARNING</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record lacks <code>ER</code> (before the next <code>TY</code> or the end of the input). It is delivered anyway.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The <code>KRisException</code> thrown by the strict variants names the problem, the line number and the raw value
+(abbreviated to 100 characters). Its <code>problem</code> provides the details:</p>
 </div>
 <div class="listingblock">
-<div class="title">Reading RIS records from BufferedReader [kotlin]</div>
+<div class="title">Handling the exception of the strict import [kotlin]</div>
 <div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">    val bufferedReader: BufferedReader = File("import.ris").bufferedReader()
+<pre class="prettyprint highlight linenums"><code data-lang="source">    try {
+        File("import.ris").process()
+    } catch (e: KRisException) {
+        val problem: RisImportProblem? = e.problem
+        println("${problem?.kind} in line ${problem?.lineNumber}: ${problem?.rawValue}")
+    }</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>KRis closes what it opens itself (file, path). A reader or input stream you pass in belongs to you, KRis does not close it.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_kotlin_usage_import_file"><a class="anchor" href="#_kotlin_usage_import_file"></a>3.2.2. Reading from a file</h4>
+<div class="paragraph">
+<p>The extension functions work on a <code>File</code>, a path (<code>String</code>), a <code>Reader</code> or an <code>InputStream</code> and return a list:</p>
+</div>
+<div class="listingblock">
+<div class="title">Reading RIS records [kotlin]</div>
+<div class="content">
+<pre class="prettyprint highlight linenums"><code data-lang="source">    val fromFile: List&lt;RisRecord&gt; = File("import.ris").process()
+    val fromPath: List&lt;RisRecord&gt; = "import.ris".process()
+    // reader and input stream belong to the caller, KRis does not close them
+    val fromReader: List&lt;RisRecord&gt; = File("import.ris").bufferedReader().use { it.process() }
+    val fromInputStream: List&lt;RisRecord&gt; = File("import.ris").inputStream().use { it.process() }</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Reading RIS records, reporting problems [kotlin]</div>
+<div class="content">
+<pre class="prettyprint highlight linenums"><code data-lang="source">    val results: List&lt;RisImportResult&gt; = File("import.ris").processWithProblems()
 
-    val records: List&lt;RisRecord&gt; = bufferedReader.process()</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">Reading RIS records from File [kotlin]</div>
-<div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">    val file: File = File("import.ris")
-
-    val records: List&lt;RisRecord&gt; = file.process()</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">Reading RIS records from InputStream [kotlin]</div>
-<div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">    val inputStream: FileInputStream = File("import.ris").inputStream()
-
-    val records: List&lt;RisRecord&gt; = inputStream.process()</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">Reading RIS records from Path [kotlin]</div>
-<div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">    val records: List&lt;RisRecord&gt; = "import.ris".process()</code></pre>
+    results.forEach { (record, problems, firstLineNumber, lastLineNumber) -&gt;
+        println("${record.title} (lines $firstLineNumber-$lastLineNumber)")
+        problems.forEach { problem -&gt;
+            println("  ${problem.severity} ${problem.kind} in line ${problem.lineNumber}: ${problem.rawValue}")
+        }
+    }</code></pre>
 </div>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_kotlin_usage_import_memory"><a class="anchor" href="#_kotlin_usage_import_memory"></a>3.2.2. RIS file lines in memory</h4>
-<div class="sect4">
-<h5 id="_kotlin_usage_import_memory_blocking"><a class="anchor" href="#_kotlin_usage_import_memory_blocking"></a>Lists/Sequences: blocking conversion</h5>
+<h4 id="_kotlin_usage_import_lazy"><a class="anchor" href="#_kotlin_usage_import_lazy"></a>3.2.3. Reading large files lazily</h4>
 <div class="paragraph">
-<p>In case we have the file content already in memory, we can pass it as a list or sequence.</p>
+<p>The lazy variants return a <code>java.util.stream.Stream</code> that reads the lines only as far as needed for the next record.
+Errors are thrown while consuming the stream, IO errors as <code>UncheckedIOException</code>.
+Use the stream within <code>use { }</code>: closing it closes the file if KRis opened it.</p>
 </div>
 <div class="listingblock">
-<div class="title">Processing RIS records as list of strings [kotlin]</div>
+<div class="title">Reading RIS records lazily [kotlin]</div>
 <div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">    val lines: List&lt;String&gt; = TODO()
-
-    val records: List&lt;RisRecord&gt; = lines.toRisRecords()</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">Processing RIS records as sequence of strings [kotlin]</div>
-<div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">    val lineSequence: Sequence&lt;String&gt; = TODO()
-
-    val records: Sequence&lt;RisRecord&gt; = lineSequence.toRisRecords(GlobalScope)</code></pre>
-</div>
-</div>
-</div>
-<div class="sect4">
-<h5 id="_kotlin_usage_import_memory_nonblocking"><a class="anchor" href="#_kotlin_usage_import_memory_nonblocking"></a>Flow: non-blocking conversion</h5>
-<div class="listingblock">
-<div class="title">Processing RIS records as flow of strings [kotlin]</div>
-<div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">    val lineFlow: Flow&lt;String&gt; = TODO()
-
-    val recordFlow: Flow&lt;RisRecord&gt; = lineFlow.toRisRecords()
-
-    runBlocking {
-        val records: List&lt;RisRecord&gt; = recordFlow.toList()
+<pre class="prettyprint highlight linenums"><code data-lang="source">    File("import.ris").processToLazyStream().use { records: Stream&lt;RisRecord&gt; -&gt;
+        records.forEach { record -&gt; println(record.title) }
     }</code></pre>
 </div>
 </div>
+<div class="listingblock">
+<div class="title">Reading RIS records lazily, reporting problems [kotlin]</div>
+<div class="content">
+<pre class="prettyprint highlight linenums"><code data-lang="source">    File("import.ris").processToLazyStreamWithProblems().use { results: Stream&lt;RisImportResult&gt; -&gt;
+        results.filter { it.problems.isNotEmpty() }.forEach { println(it.problems) }
+    }</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_kotlin_usage_import_memory"><a class="anchor" href="#_kotlin_usage_import_memory"></a>3.2.4. RIS file lines in memory</h4>
+<div class="paragraph">
+<p>If the lines are already in memory, convert them as list (blocking), sequence (lazy, in the calling thread)
+or flow (non-blocking):</p>
+</div>
+<div class="listingblock">
+<div class="title">Processing RIS lines in memory [kotlin]</div>
+<div class="content">
+<pre class="prettyprint highlight linenums"><code data-lang="source">    val lines: List&lt;String&gt; = TODO()
+    val lineSequence: Sequence&lt;String&gt; = TODO()
+    val lineFlow: Flow&lt;String&gt; = TODO()
+
+    val records: List&lt;RisRecord&gt; = lines.toRisRecords()
+    val recordSequence: Sequence&lt;RisRecord&gt; = lineSequence.toRisRecords() // lazy, in the calling thread
+    val recordFlow: Flow&lt;RisRecord&gt; = lineFlow.toRisRecords() // non-blocking</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Processing RIS lines in memory, reporting problems [kotlin]</div>
+<div class="content">
+<pre class="prettyprint highlight linenums"><code data-lang="source">    val lines: List&lt;String&gt; = TODO()
+    val lineSequence: Sequence&lt;String&gt; = TODO()
+    val lineFlow: Flow&lt;String&gt; = TODO()
+
+    val results: List&lt;RisImportResult&gt; = lines.toRisImportResults()
+    val resultSequence: Sequence&lt;RisImportResult&gt; = lineSequence.toRisImportResults()
+    val resultFlow: Flow&lt;RisImportResult&gt; = lineFlow.toRisImportResults()</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_kotlin_usage_import_format"><a class="anchor" href="#_kotlin_usage_import_format"></a>3.2.5. How lines are read</h4>
+<div class="paragraph">
+<p>Both variants read the lines the same way:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A line starting with a two character tag followed by `  -` (e.g. `TI  - `) is a tag line.</p>
+</li>
+<li>
+<p>Any other non-blank line continues the value of the preceding tag and is appended with a new line.
+For list tags (e.g. <code>AU</code>, <code>KW</code>) it is appended to the last element, e.g. <code>"Smith,\nJ."</code>.
+Values containing new lines are thus exported and re-imported unchanged (empty lines within a value are not preserved).</p>
+</li>
+<li>
+<p>A record ends with <code>ER  -</code>. If <code>ER</code> is missing, the next <code>TY</code> line or the end of the input ends the record.</p>
+</li>
+<li>
+<p>Blank lines between records and a UTF-8 byte order mark at the start are ignored.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_kotlin_usage_import_tag_values"><a class="anchor" href="#_kotlin_usage_import_tag_values"></a>3.2.6. Accessing all tag values of a record</h4>
+<div class="paragraph">
+<p><code>RisRecord.tagValues()</code> returns the values of all tags that are set, in the order of <code>RisTag</code>, as read-only map,
+e.g. to handle tags your application does not map explicitly:</p>
+</div>
+<div class="listingblock">
+<div class="title">Listing the tag values of a record [kotlin]</div>
+<div class="content">
+<pre class="prettyprint highlight linenums"><code data-lang="source">    val record: RisRecord = File("import.ris").process().first()
+
+    record.tagValues().forEach { (tag: RisTag, value: Any) -&gt; println("$tag: $value") }</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The former <code>processToStream()</code> (not lazy) and <code>toRisRecords(scope)</code> / <code>toRisLines(scope)</code> variants are
+deprecated and will be removed in 0.7.0. IntelliJ offers a quick fix to migrate.
+</td>
+</tr>
+</table>
 </div>
 </div>
 </div>
@@ -386,7 +574,7 @@ We will receive a list of [RisRecord] instances.</p>
 <h2 id="_java_usage"><a class="anchor" href="#_java_usage"></a>4. Using <code>KRis</code> from Java</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Building RisRecords in Java is more cumbersome than in kotlin,
+<p>Building `RisRecord`s in Java is more cumbersome than in Kotlin,
 as we cannot simply use the default arguments of the data class or comfortably use extension functions.</p>
 </div>
 <div class="sect2">
@@ -572,102 +760,272 @@ ER  -</pre>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_java_import_file"><a class="anchor" href="#_java_import_file"></a>4.2.1. Reading from File</h4>
+<h4 id="_java_import_variants"><a class="anchor" href="#_java_import_variants"></a>4.2.1. Strict import or reporting problems</h4>
 <div class="paragraph">
-<p>If we have a reader, file, input stream or simply the path of the file, we can use the method <code>process</code> on <code>KRisIO</code>.
-We will receive a list of [RisRecord] instances.</p>
+<p>Every import method comes in two variants:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The <strong>strict</strong> variants return <code>RisRecord</code> instances. They throw a <code>KRisException</code> on the first error,
+e.g. an unknown tag or an unknown reference type in <code>TY</code>.</p>
+</li>
+<li>
+<p>The <strong>reporting</strong> variants (<code>&#8230;&#8203;WithProblems</code>) return one <code>RisImportResult</code> per record and do not throw on such errors.
+A result provides the record (<code>getRecord()</code>), the problems encountered (<code>getProblems()</code>)
+and the range of lines of the record in the input (<code>getFirstLineNumber()</code>, <code>getLastLineNumber()</code>).</p>
+</li>
+</ul>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Source</th>
+<th class="tableblock halign-left valign-top">Strict</th>
+<th class="tableblock halign-left valign-top">Reporting problems</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">File, path, reader, input stream</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>KRisIO.process</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>KRisIO.processWithProblems</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">File, path, reader, input stream (lazy)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>KRisIO.processToLazyStream</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>KRisIO.processToLazyStreamWithProblems</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>List&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>KRis.processList</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>KRis.processListWithProblems</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Observable&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>KRis.processObservables</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>KRis.processObservablesWithProblems</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Each <code>RisImportProblem</code> provides its kind (<code>getKind()</code>), the severity derived from it (<code>getSeverity()</code>),
+the line number, the tag, the untyped raw value and an English message.
+The kind is suitable e.g. as key for translated messages. Errors make the strict variants throw, warnings don&#8217;t:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 14.2857%;">
+<col style="width: 57.1429%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Kind</th>
+<th class="tableblock halign-left valign-top">Severity</th>
+<th class="tableblock halign-left valign-top">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>UNKNOWN_TAG</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ERROR</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The line is skipped.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>INVALID_VALUE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ERROR</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The field remains unset (e.g. an unknown reference type in <code>TY</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ORPHAN_LINE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ERROR</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The line is skipped (a non-tag line before the first tag of a record, e.g. a header).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TRUNCATED</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WARNING</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The value is truncated to the maximum length of the tag, the problem holds the full raw value.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>UNTERMINATED_RECORD</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WARNING</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record lacks <code>ER</code> (before the next <code>TY</code> or the end of the input). It is delivered anyway.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The <code>KRisException</code> thrown by the strict variants names the problem, the line number and the raw value
+(abbreviated to 100 characters). It is unchecked, <code>getProblem()</code> provides the details:</p>
 </div>
 <div class="listingblock">
-<div class="title">Reading RIS records from BufferedReader [Java]</div>
+<div class="title">Handling the exception of the strict import [Java]</div>
 <div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">        try (final BufferedReader reader = new BufferedReader(new FileReader("import.ris"))) {
-            final List&lt;RisRecord&gt; records = KRisIO.process(reader);
+<pre class="prettyprint highlight linenums"><code data-lang="source">        try {
+            KRisIO.process("import.ris");
+        } catch (KRisException e) {
+            final RisImportProblem problem = e.getProblem();
+            System.out.println(problem.getKind() + " in line " + problem.getLineNumber() + ": " + problem.getRawValue());
         }</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">Reading RIS records from File [Java]</div>
-<div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">        final File file = new File("import.ris");
-        final List&lt;RisRecord&gt; records = KRisIO.process(file);</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">Reading RIS records from InputStream [Java]</div>
-<div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">        try (InputStream s = new BufferedInputStream(new FileInputStream("import.ris"))) {
-            final List&lt;RisRecord&gt; records = KRisIO.process(s);
-        }</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">Reading RIS records from Path [Java]</div>
-<div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">        final List&lt;RisRecord&gt; records = KRisIO.process("import.ris");</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>While this is sufficient to process reasonably small files, you may prefer consuming streams for processing large files.</p>
+<p>KRis closes what it opens itself (file, path). A reader or input stream you pass in belongs to you, KRis does not close it.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_java_import_file"><a class="anchor" href="#_java_import_file"></a>4.2.2. Reading from a file</h4>
+<div class="paragraph">
+<p>The methods of <code>KRisIO</code> accept a <code>File</code>, a path (<code>String</code>), a <code>Reader</code> or an <code>InputStream</code> and return a list:</p>
 </div>
 <div class="listingblock">
-<div class="title">Reading RIS records as stream from BufferedReader [Java]</div>
+<div class="title">Reading RIS records [Java]</div>
 <div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">        try (final BufferedReader reader = new BufferedReader(new FileReader("import.ris"))) {
-            final Stream&lt;RisRecord&gt; records = KRisIO.processToStream(reader);
+<pre class="prettyprint highlight linenums"><code data-lang="source">        final List&lt;RisRecord&gt; fromFile = KRisIO.process(new File("import.ris"));
+        final List&lt;RisRecord&gt; fromPath = KRisIO.process("import.ris");
+        // reader and input stream belong to the caller, KRis does not close them
+        try (final BufferedReader reader = new BufferedReader(new FileReader("import.ris"))) {
+            final List&lt;RisRecord&gt; fromReader = KRisIO.process(reader);
+        }
+        try (final InputStream s = new BufferedInputStream(new FileInputStream("import.ris"))) {
+            final List&lt;RisRecord&gt; fromInputStream = KRisIO.process(s);
         }</code></pre>
 </div>
 </div>
 <div class="listingblock">
-<div class="title">Reading RIS records as stream from File [Java]</div>
+<div class="title">Reading RIS records, reporting problems [Java]</div>
 <div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">        final File file = new File("import.ris");
-        final Stream&lt;RisRecord&gt; records = KRisIO.processToStream(file);</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">Reading RIS records as stream from InputStream [Java]</div>
-<div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">        try (InputStream s = new BufferedInputStream(new FileInputStream("import.ris"))) {
-            final Stream&lt;RisRecord&gt; records = KRisIO.processToStream(s);
+<pre class="prettyprint highlight linenums"><code data-lang="source">        final List&lt;RisImportResult&gt; results = KRisIO.processWithProblems("import.ris");
+
+        for (final RisImportResult result : results) {
+            System.out.println(result.getRecord().getTitle()
+                + " (lines " + result.getFirstLineNumber() + "-" + result.getLastLineNumber() + ")");
+            for (final RisImportProblem problem : result.getProblems()) {
+                System.out.println("  " + problem.getSeverity() + " " + problem.getKind()
+                    + " in line " + problem.getLineNumber() + ": " + problem.getRawValue());
+            }
         }</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">Reading RIS records as stream from Path [Java]</div>
-<div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">        final Stream&lt;RisRecord&gt; records = KRisIO.processToStream("import.ris");</code></pre>
 </div>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_java_import_memory"><a class="anchor" href="#_java_import_memory"></a>4.2.2. RIS file lines in memory</h4>
-<div class="sect4">
-<h5 id="_java_import_memory_blocking"><a class="anchor" href="#_java_import_memory_blocking"></a>Lists: Blocking conversion</h5>
+<h4 id="_java_import_lazy"><a class="anchor" href="#_java_import_lazy"></a>4.2.3. Reading large files lazily</h4>
 <div class="paragraph">
-<p>In case we have the file content already in memory, we can pass it as a list.</p>
+<p>The lazy variants return a <code>Stream</code> that reads the lines only as far as needed for the next record.
+Errors are thrown while consuming the stream, IO errors as <code>UncheckedIOException</code>.
+Use the stream within try-with-resources: closing it closes the file if KRis opened it.</p>
 </div>
 <div class="listingblock">
-<div class="title">Processing RIS records as list of strings [Java]</div>
+<div class="title">Reading RIS records lazily [Java]</div>
+<div class="content">
+<pre class="prettyprint highlight linenums"><code data-lang="source">        try (final Stream&lt;RisRecord&gt; records = KRisIO.processToLazyStream("import.ris")) {
+            records.forEach(record -&gt; System.out.println(record.getTitle()));
+        }</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Reading RIS records lazily, reporting problems [Java]</div>
+<div class="content">
+<pre class="prettyprint highlight linenums"><code data-lang="source">        try (final Stream&lt;RisImportResult&gt; results = KRisIO.processToLazyStreamWithProblems("import.ris")) {
+            results
+                .filter(result -&gt; !result.getProblems().isEmpty())
+                .forEach(result -&gt; System.out.println(result.getProblems()));
+        }</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_java_import_memory"><a class="anchor" href="#_java_import_memory"></a>4.2.4. RIS file lines in memory</h4>
+<div class="paragraph">
+<p>If the lines are already in memory, pass them as list (blocking) or as RxJava2 observable (non-blocking):</p>
+</div>
+<div class="listingblock">
+<div class="title">Processing RIS lines as list [Java]</div>
 <div class="content">
 <pre class="prettyprint highlight linenums"><code data-lang="source">        final List&lt;String&gt; lines = List.of(); // TODO
-        List&lt;RisRecord&gt; records = KRis.processList(lines);</code></pre>
+        final List&lt;RisRecord&gt; records = KRis.processList(lines);</code></pre>
 </div>
 </div>
-</div>
-<div class="sect4">
-<h5 id="_java_import_memory_nonblocking"><a class="anchor" href="#_java_import_memory_nonblocking"></a>Observable : Non-blocking conversion</h5>
 <div class="listingblock">
-<div class="title">Converting an observable of ris line strings in non-blocking manner into RisRecords [Java]</div>
+<div class="title">Processing RIS lines as list, reporting problems [Java]</div>
 <div class="content">
-<pre class="prettyprint highlight linenums"><code data-lang="source">        final List&lt;RisRecord&gt; risRecords = new ArrayList&lt;&gt;();
-        final List&lt;String&gt; lines = new ArrayList&lt;&gt;();
-        final Observable&lt;String&gt; observable = Observable.fromIterable(lines);
+<pre class="prettyprint highlight linenums"><code data-lang="source">        final List&lt;String&gt; lines = List.of(); // TODO
+        final List&lt;RisImportResult&gt; results = KRis.processListWithProblems(lines);</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Processing RIS lines as observable [Java]</div>
+<div class="content">
+<pre class="prettyprint highlight linenums"><code data-lang="source">        final Observable&lt;String&gt; lines = Observable.fromIterable(List.of()); // TODO
+        final List&lt;RisRecord&gt; records = new ArrayList&lt;&gt;();
 
-        KRis
-            .processObservables(observable)
-            .blockingSubscribe(risRecords::add);</code></pre>
+        KRis.processObservables(lines).blockingSubscribe(records::add);</code></pre>
 </div>
 </div>
+<div class="listingblock">
+<div class="title">Processing RIS lines as observable, reporting problems [Java]</div>
+<div class="content">
+<pre class="prettyprint highlight linenums"><code data-lang="source">        final Observable&lt;String&gt; lines = Observable.fromIterable(List.of()); // TODO
+        final List&lt;RisImportResult&gt; results = new ArrayList&lt;&gt;();
+
+        KRis.processObservablesWithProblems(lines).blockingSubscribe(results::add);</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_java_import_format"><a class="anchor" href="#_java_import_format"></a>4.2.5. How lines are read</h4>
+<div class="paragraph">
+<p>Both variants read the lines the same way:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A line starting with a two character tag followed by `  -` (e.g. `TI  - `) is a tag line.</p>
+</li>
+<li>
+<p>Any other non-blank line continues the value of the preceding tag and is appended with a new line.
+For list tags (e.g. <code>AU</code>, <code>KW</code>) it is appended to the last element, e.g. <code>"Smith,\nJ."</code>.
+Values containing new lines are thus exported and re-imported unchanged (empty lines within a value are not preserved).</p>
+</li>
+<li>
+<p>A record ends with <code>ER  -</code>. If <code>ER</code> is missing, the next <code>TY</code> line or the end of the input ends the record.</p>
+</li>
+<li>
+<p>Blank lines between records and a UTF-8 byte order mark at the start are ignored.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_java_import_tag_values"><a class="anchor" href="#_java_import_tag_values"></a>4.2.6. Accessing all tag values of a record</h4>
+<div class="paragraph">
+<p><code>RisRecord.tagValues()</code> returns the values of all tags that are set, in the order of <code>RisTag</code>, as read-only map,
+e.g. to handle tags your application does not map explicitly:</p>
+</div>
+<div class="listingblock">
+<div class="title">Listing the tag values of a record [Java]</div>
+<div class="content">
+<pre class="prettyprint highlight linenums"><code data-lang="source">        final RisRecord record = KRisIO.process("import.ris").get(0);
+
+        record.tagValues().forEach((tag, value) -&gt; System.out.println(tag + ": " + value));</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The former <code>KRisIO.processToStream</code> variants (not lazy) are deprecated and will be removed in 0.7.0.
+</td>
+</tr>
+</table>
 </div>
 </div>
 </div>
@@ -684,8 +1042,8 @@ We will receive a list of [RisRecord] instances.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 0.5.26<br>
-Last updated 2026-06-19 20:52:24 UTC
+Version 0.6.0<br>
+Last updated 2026-12-16 22:51:54 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>

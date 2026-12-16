@@ -2,6 +2,7 @@ package ch.difty.kris
 
 import ch.difty.kris.domain.RisRecord
 import ch.difty.kris.domain.RisType
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
@@ -43,6 +44,32 @@ internal class KRisIoTest {
         KRisIO.processToLazyStreamWithProblems(FailingAfterFirstRecordReader()).use { stream ->
             stream.findFirst().get().record.type shouldBe RisType.JOUR
         }
+    }
+
+    @Test
+    internal fun givenReaderFailingAfterFirstRecord_whenLazyStreaming_firstRecordIsAvailable() {
+        KRisIO.processToLazyStream(FailingAfterFirstRecordReader()).use { stream ->
+            stream.findFirst().get().type shouldBe RisType.JOUR
+        }
+    }
+
+    @Test
+    internal fun givenInvalidTagInSecondRecord_whenLazyStreaming_throwsWhileConsuming() {
+        val stream = KRisIO.processToLazyStream(StringReader("TY  - JOUR\nER  - \nXX  - bad\nER  - \n"))
+
+        stream.iterator().let { records ->
+            records.next().type shouldBe RisType.JOUR
+            shouldThrow<KRisException> { records.next() }
+        }
+    }
+
+    @Test
+    internal fun whenClosingLazyStream_callersReaderIsNotClosed() {
+        val reader = CloseTrackingReader("TY  - JOUR\nER  - \n")
+
+        KRisIO.processToLazyStream(reader).close()
+
+        reader.closed shouldBe false
     }
 
     @Test

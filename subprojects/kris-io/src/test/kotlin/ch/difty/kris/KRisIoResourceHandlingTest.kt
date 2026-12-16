@@ -81,6 +81,24 @@ internal class KRisIoResourceHandlingTest {
         openDescriptorsTo(file) shouldBe 0
     }
 
+    @Test
+    fun processToLazyStream_fromFile_closesTheFileWhenTheStreamIsClosed() {
+        KRisIO.processToLazyStream(file).use { stream ->
+            stream.findFirst()
+            openDescriptorsTo(file) shouldBe 1
+        }
+        openDescriptorsTo(file) shouldBe 0
+    }
+
+    @Test
+    fun processToLazyStream_fromPath_closesTheFileWhenTheStreamIsClosed() {
+        KRisIO.processToLazyStream(file.path).use { stream ->
+            stream.findFirst()
+            openDescriptorsTo(file) shouldBe 1
+        }
+        openDescriptorsTo(file) shouldBe 0
+    }
+
     private fun openDescriptorsTo(file: File): Int {
         val target = file.toPath().toRealPath()
         return File(PROC_FD).listFiles().orEmpty().count { fd ->

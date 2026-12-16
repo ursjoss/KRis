@@ -5,6 +5,7 @@ import ch.difty.kris.accept
 import ch.difty.kris.domain.RisRecord
 import ch.difty.kris.domain.RisType
 import ch.difty.kris.process
+import ch.difty.kris.processToLazyStream
 import ch.difty.kris.processToStream
 import ch.difty.kris.processToLazyStreamWithProblems
 import ch.difty.kris.processWithProblems
@@ -44,6 +45,13 @@ object KRisIoUsageImportSpec : DescribeSpec({
                 val path = file.path
                 path.process() shouldHaveSize 1
             }
+        }
+
+        describe("lazy stream variants") {
+            it("can read from File") { file.processToLazyStream().use { it.toList() } shouldHaveSize 1 }
+            it("can read from Reader") { file.bufferedReader().use { it.processToLazyStream().toList() } shouldHaveSize 1 }
+            it("can read from stream") { file.inputStream().use { it.processToLazyStream().toList() } shouldHaveSize 1 }
+            it("can read from path") { file.path.processToLazyStream().use { it.toList() } shouldHaveSize 1 }
         }
 
         describe("toStream variants - usually more used from java") {

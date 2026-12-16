@@ -198,7 +198,8 @@ public object KRisIO {
      * the stream is closed - consider using try-with-resources (Java) or `use` (Kotlin).
      */
     @JvmStatic
-    public fun processToLazyStream(reader: Reader): Stream<RisRecord> = Stream.empty()
+    public fun processToLazyStream(reader: Reader): Stream<RisRecord> =
+        reader.buffered().lines().iterator().asSequence().toRisRecords().asStream()
 
     /**
      * Converts the RISFile lines in the provided [File] into a stream of [RisRecord]s.
@@ -207,7 +208,10 @@ public object KRisIO {
      */
     @JvmStatic
     @Throws(IOException::class)
-    public fun processToLazyStream(file: File): Stream<RisRecord> = Stream.empty()
+    public fun processToLazyStream(file: File): Stream<RisRecord> {
+        val reader = file.bufferedReader()
+        return processToLazyStream(reader).onClose { reader.close() }
+    }
 
     /**
      * Converts the RISFile lines from the file with the provided path into a stream of [RisRecord]s.
@@ -216,14 +220,15 @@ public object KRisIO {
      */
     @JvmStatic
     @Throws(IOException::class)
-    public fun processToLazyStream(filePath: String): Stream<RisRecord> = Stream.empty()
+    public fun processToLazyStream(filePath: String): Stream<RisRecord> = processToLazyStream(File(filePath))
 
     /**
      * Converts the RISFile lines provided by the [InputStream] into a stream of [RisRecord]s.
      * See [processToLazyStream] (Reader) regarding laziness, exceptions and closing.
      */
     @JvmStatic
-    public fun processToLazyStream(inputStream: InputStream): Stream<RisRecord> = Stream.empty()
+    public fun processToLazyStream(inputStream: InputStream): Stream<RisRecord> =
+        processToLazyStream(inputStream.bufferedReader())
 
     /**
      * Converts the RISFile lines provided by the reader into a stream of [RisImportResult]s.

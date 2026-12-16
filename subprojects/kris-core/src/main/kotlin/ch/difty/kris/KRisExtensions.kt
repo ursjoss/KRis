@@ -1,4 +1,4 @@
-@file:Suppress("SpellCheckingInspection")
+@file:Suppress("SpellCheckingInspection", "TooManyFunctions")
 
 package ch.difty.kris
 
@@ -42,6 +42,13 @@ public fun List<String>.toRisRecords(): List<RisRecord> = KRis.processList(this)
  * Does not throw on unknown tags or unparsable values but reports them as [RisImportProblem]s.
  */
 public fun List<String>.toRisImportResults(): List<RisImportResult> = KRis.processListWithProblems(this)
+
+/**
+ * Converts a sequence of Strings (representing lines in a RIS file) (as receiver) into a sequence of [RisRecord]s.
+ * The lines are consumed lazily in the calling thread, i.e. only as far as needed for the next record.
+ * May throw a [KRisException] while consuming the sequence if the lines cannot be parsed successfully.
+ */
+public fun Sequence<String>.toRisRecords(): Sequence<RisRecord> = RisImport.process(this)
 
 /**
  * Converts a sequence of Strings (representing lines in a RIS file) (as receiver) into a sequence of [RisRecord]s

@@ -37,6 +37,7 @@ public final class ch/difty/kris/KRisExtensionsKt {
 	public static synthetic fun toRisLines$default (Lkotlin/sequences/Sequence;Lkotlinx/coroutines/CoroutineScope;ILjava/lang/Object;)Lkotlin/sequences/Sequence;
 	public static synthetic fun toRisLines$default (Lkotlinx/coroutines/flow/Flow;Ljava/util/List;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun toRisRecords (Ljava/util/List;)Ljava/util/List;
+	public static final fun toRisRecords (Lkotlin/sequences/Sequence;)Lkotlin/sequences/Sequence;
 	public static final fun toRisRecords (Lkotlin/sequences/Sequence;Lkotlinx/coroutines/CoroutineScope;)Lkotlin/sequences/Sequence;
 	public static final fun toRisRecords (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
 	public static synthetic fun toRisRecords$default (Lkotlin/sequences/Sequence;Lkotlinx/coroutines/CoroutineScope;ILjava/lang/Object;)Lkotlin/sequences/Sequence;

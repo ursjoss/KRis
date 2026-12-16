@@ -17,7 +17,7 @@ public final class ch/difty/kris/KRis {
 	public static final fun risTagNames ()Ljava/util/List;
 }
 
-public final class ch/difty/kris/KRisException : java/lang/Throwable {
+public final class ch/difty/kris/KRisException : java/lang/RuntimeException {
 	public fun <init> (Ljava/lang/String;)V
 	public fun <init> (Ljava/lang/String;Lch/difty/kris/RisImportProblem;)V
 	public final fun getProblem ()Lch/difty/kris/RisImportProblem;

@@ -14,7 +14,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath("org.ajoberstar.reckon:reckon-gradle:2.0.0")
+        classpath("org.ajoberstar.reckon:reckon-gradle:2.0.1")
     }
 }
 
